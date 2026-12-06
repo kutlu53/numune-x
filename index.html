@@ -8,144 +8,163 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Numune X – Yerli Malı Dedektifleri</title>
 <style>
+  /* Tablet ekranını dolduran, mobil uygulama gibi yerleşim.
+     Tüm ölçüler em: yazı boyutu ekran boyutuna göre büyür (.tablet font-size). */
   :root {
     --zemin: #0d1418; --panel: #16222a; --panel2: #1d2c36; --cizgi: #2a3d4a;
     --yazi: #e9f1f4; --soluk: #8fa6b2; --vurgu: #f2c94c; --kotu: #ef6b5b;
-    --yeralti: #d08a4a; --toprak: #6dbb58; --deniz: #3d9be0; --r: 18px;
+    --yeralti: #d08a4a; --toprak: #6dbb58; --deniz: #3d9be0; --r: .9em;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; min-width: 0; }
-  html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--yazi);
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--zemin); color: var(--yazi);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
   body { overscroll-behavior: none; }
+  #app { height: 100%; }
   button { font: inherit; color: inherit; cursor: pointer; border: 0; }
   input { font: inherit; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-  .tablet { --b: var(--vurgu); position: relative; min-height: 100vh; display: flex; flex-direction: column; user-select: none; }
-  .t-ust { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: var(--panel); border-bottom: 3px solid var(--b); }
-  .t-ust .birim { font-weight: 800; font-size: 19px; }
-  .t-ust .birim small { display: block; font-weight: 500; color: var(--soluk); font-size: 13px; }
-  .t-ust .sag { margin-left: auto; color: var(--soluk); font-size: 15px; text-align: right; }
-  .t-govde { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 24px 22px 28px; display: flex; flex-direction: column; }
-  .t-baslik { font-size: 28px; font-weight: 800; margin: 0 0 8px; }
-  .t-aciklama { color: var(--soluk); font-size: 18px; line-height: 1.5; margin: 0 0 22px; max-width: 760px; }
-  .soru { font-size: 20px; font-weight: 700; margin: 0 0 12px; }
-  .ilerleme { display: flex; gap: 8px; margin-bottom: 18px; }
-  .ilerleme i { flex: 1; height: 6px; border-radius: 3px; background: var(--cizgi); }
+  .tablet { --b: var(--vurgu); position: relative; height: 100vh; height: 100dvh; display: flex; flex-direction: column;
+    user-select: none; font-size: clamp(15px, calc(1vw + 1.1vh), 30px); }
+  .t-ust { flex: none; display: flex; align-items: center; gap: .6em; padding: .45em 1.2em; background: var(--panel); border-bottom: 3px solid var(--b); }
+  .t-ust .ik { font-size: 1.5em; line-height: 1; }
+  .t-ust .birim { font-weight: 800; }
+  .t-ust .birim small { display: block; font-weight: 500; color: var(--soluk); font-size: .65em; }
+  .t-ust .sag { margin-left: auto; color: var(--soluk); font-size: .85em; text-align: right; }
+  .t-govde { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .8em; padding: 1em 1.4em 1.1em; overflow-y: auto; }
+  .ekran-baslik { flex: none; }
+  .t-baslik { font-size: 1.6em; font-weight: 800; margin: 0; line-height: 1.15; }
+  .t-aciklama { color: var(--soluk); font-size: 1em; line-height: 1.4; margin: .3em 0 0; }
+  .vurgu-yazi { color: var(--yazi); }
+  .soru { flex: none; font-size: 1.2em; font-weight: 700; margin: 0; }
+  .ilerleme { flex: none; display: flex; gap: .4em; }
+  .ilerleme i { flex: 1; height: .35em; border-radius: .2em; background: var(--cizgi); }
   .ilerleme i.tamam { background: var(--b); }
   .ilerleme i.simdi { background: var(--yazi); }
-  .secenekler { display: grid; gap: 12px; }
-  .secenekler.iki { grid-template-columns: 1fr 1fr; }
-  @media (min-width: 900px) { .secenekler.genis { grid-template-columns: 1fr 1fr; } }
-  .sec { min-height: 76px; padding: 16px 20px; border-radius: 16px; background: var(--panel2); border: 2px solid var(--cizgi);
-    font-size: 22px; font-weight: 600; text-align: left; display: flex; align-items: center; gap: 12px; }
-  .sec .em { font-size: 30px; }
-  .sec.secili { border-color: var(--b); background: color-mix(in srgb, var(--b) 22%, var(--panel2)); }
-  .sec:active { transform: scale(.985); }
-  .buyuk { padding: 22px; border-radius: 16px; background: var(--b); color: #10181c; font-size: 24px; font-weight: 800; width: 100%; }
+
+  /* Seçenek ızgarası: kalan bütün alanı eşit paylaşır */
+  .izgara { flex: 1; min-height: 0; display: grid; gap: .7em; grid-auto-rows: 1fr; }
+  @media (orientation: landscape) {
+    .n2 { grid-template-columns: repeat(2, 1fr); } .n3 { grid-template-columns: repeat(3, 1fr); }
+    .n4 { grid-template-columns: repeat(2, 1fr); } .n5, .n6 { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (orientation: portrait) { .n5, .n6 { grid-template-columns: repeat(2, 1fr); } }
+  .sec { min-height: 2.8em; padding: .6em 1em; border-radius: .8em; background: var(--panel2); border: 3px solid var(--cizgi);
+    font-size: 1.1em; font-weight: 700; text-align: left; display: flex; align-items: center; gap: .6em; }
+  .sec .em { font-size: 1.4em; line-height: 1; }
+  .izgara .sec { flex-direction: column; justify-content: center; text-align: center; font-size: 1.6em; gap: .25em; }
+  .izgara .sec .em { font-size: 1.7em; }
+  .sec.secili { border-color: var(--b); background: color-mix(in srgb, var(--b) 25%, var(--panel2)); }
+  .sec:active, .birim-kart:active { transform: scale(.985); }
+
+  .alt-sira { flex: none; display: flex; gap: .7em; align-items: center; margin-top: auto; }
+  .buyuk { padding: .7em; border-radius: .8em; background: var(--b); color: #10181c; font-size: 1.35em; font-weight: 800; width: 100%; }
   .buyuk:disabled { opacity: .35; }
-  .ikincil { padding: 14px 18px; border-radius: 14px; background: transparent; border: 2px solid var(--cizgi); color: var(--soluk); font-size: 18px; font-weight: 600; flex: none; }
-  .alt-sira { display: flex; gap: 12px; margin-top: auto; padding-top: 20px; align-items: center; }
-  .ad-sira { display: flex; gap: 12px; }
-  .ad-girdi { flex: 1; font-size: 30px; padding: 18px 20px; border-radius: 16px; border: 2px solid var(--cizgi); background: var(--panel2); color: var(--yazi); outline: none; }
-  .ad-girdi:focus { border-color: var(--b); }
-  .zar { flex: none; padding: 0 22px; border-radius: 16px; background: var(--panel2); border: 2px solid var(--b); font-size: 20px; font-weight: 700; }
-  .uyari { color: var(--vurgu); font-size: 17px; min-height: 26px; margin-top: 10px; }
-  .olcum { display: grid; gap: 14px; max-width: 620px; }
-  .olcum label { display: grid; grid-template-columns: 1fr 170px; align-items: center; gap: 12px; font-size: 20px; }
-  .olcum input { font-size: 28px; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--cizgi); background: var(--panel2); color: var(--yazi); width: 100%; text-align: right; outline: none; }
-  .olcum input:focus { border-color: var(--b); }
-  .hesap { margin-top: 16px; padding: 16px 18px; border-radius: 14px; background: var(--panel); font-size: 20px; min-height: 60px; max-width: 620px; }
-  .hesap b { color: var(--b); font-size: 26px; }
-  .kart { background: var(--panel); border-radius: var(--r); padding: 20px 22px; border: 1px solid var(--cizgi); }
+  .ikincil { flex: none; padding: .75em 1.2em; border-radius: .7em; background: transparent; border: 2px solid var(--cizgi); color: var(--soluk); font-size: 1em; font-weight: 700; }
+  .orta { flex: 1; width: 100%; max-width: 48em; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 1em; }
+
+  .ad-sira { display: flex; gap: .6em; }
+  .ad-girdi { flex: 1; font-size: 1.7em; padding: .45em .7em; border-radius: .6em; border: 3px solid var(--cizgi); background: var(--panel2); color: var(--yazi); outline: none; }
+  .ad-girdi:focus, .olcum input:focus { border-color: var(--b); }
+  .zar { flex: none; padding: 0 1em; border-radius: .8em; background: var(--panel2); border: 3px solid var(--b); font-size: 1.15em; font-weight: 700; }
+  .uyari { color: var(--vurgu); font-size: 1em; min-height: 1.4em; }
+  .olcum { display: grid; gap: .7em; }
+  .olcum label { display: grid; grid-template-columns: 1fr 9em; align-items: center; gap: .7em; font-size: 1.25em; }
+  .olcum input { font-size: 1.4em; padding: .35em .6em; border-radius: .5em; border: 3px solid var(--cizgi); background: var(--panel2); color: var(--yazi); width: 100%; text-align: right; outline: none; }
+  .hesap { padding: .8em 1em; border-radius: .7em; background: var(--panel); font-size: 1.15em; min-height: 3em; }
+  .hesap b { color: var(--b); font-size: 1.25em; }
+  .kart { background: var(--panel); border-radius: var(--r); padding: .9em 1.1em; border: 1px solid var(--cizgi); }
 
   /* Bekleme ekranı */
-  .bekleme { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px 22px; gap: 18px;
-    background: radial-gradient(ellipse at 50% 30%, #1d3341 0%, var(--zemin) 65%); }
-  .bekleme .lup { font-size: 96px; }
-  .bekleme h1 { font-size: clamp(48px, 9vw, 92px); margin: 0; font-weight: 900; line-height: 1; }
+  .bekleme { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1em; gap: .5em;
+    background: radial-gradient(ellipse at 50% 30%, #1d3341 0%, var(--zemin) 65%); cursor: pointer; }
+  .bekleme .lup { font-size: 5em; line-height: 1; }
+  .bekleme h1 { font-size: 4.6em; margin: 0; font-weight: 900; line-height: 1; }
   .bekleme h1 span { color: var(--vurgu); }
-  .bekleme .alt { color: var(--soluk); font-size: 22px; margin: 0; }
-  .bekleme .cagri { margin-top: 10px; padding: 18px 34px; border-radius: 999px; background: var(--vurgu); color: #1a1a1a; font-size: 24px; font-weight: 800; animation: nefes 2s ease-in-out infinite; }
+  .bekleme .alt { color: var(--soluk); font-size: 1.35em; margin: 0; }
+  .bekleme .cagri { margin-top: .5em; padding: .7em 1.6em; border-radius: 999px; background: var(--vurgu); color: #1a1a1a; font-size: 1.45em; font-weight: 800; animation: nefes 2s ease-in-out infinite; }
   @keyframes nefes { 50% { transform: scale(1.05); } }
-  .mini-skor { width: min(560px, 100%); margin-top: 16px; display: grid; gap: 6px; text-align: left; }
-  .mini-skor .satir { display: grid; grid-template-columns: 34px 1fr auto auto; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.05); font-size: 18px; }
+  .mini-skor { width: min(32em, 100%); margin-top: .8em; display: grid; gap: .35em; text-align: left; }
+  .mini-skor .satir { display: grid; grid-template-columns: 1.6em 1fr auto auto; gap: .6em; align-items: center; padding: .45em .8em; border-radius: .6em; background: rgba(255,255,255,.05); }
   .mini-skor .satir.ben { outline: 2px solid var(--b); background: color-mix(in srgb, var(--b) 18%, transparent); }
   .mini-skor .sira { color: var(--soluk); font-weight: 800; }
   .mini-skor .p { font-weight: 800; font-variant-numeric: tabular-nums; }
-  .rutbe { display: inline-block; padding: 3px 11px; border-radius: 999px; background: var(--vurgu); color: #1a1a1a; font-weight: 800; font-size: 14px; }
+  .rutbe { display: inline-block; padding: .15em .6em; border-radius: 999px; background: var(--vurgu); color: #1a1a1a; font-weight: 800; font-size: .75em; }
 
   /* Birim seçimi */
-  .birimler { display: grid; gap: 14px; }
-  @media (min-width: 900px) { .birimler { grid-template-columns: repeat(3, 1fr); } }
-  .birim-kart { padding: 26px 22px; border-radius: var(--r); background: var(--panel2); border: 3px solid var(--c); text-align: left; display: grid; gap: 6px; }
-  .birim-kart .em { font-size: 54px; }
-  .birim-kart b { font-size: 28px; }
-  .birim-kart span { color: var(--soluk); font-size: 17px; }
+  .birim-kart { border-radius: var(--r); background: var(--panel2); border: 4px solid var(--c); padding: 1em;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3em; text-align: center; }
+  .birim-kart .em { font-size: 4.6em; line-height: 1.1; }
+  .birim-kart b { font-size: 2.1em; }
+  .birim-kart .k { color: var(--soluk); font-size: 1.15em; }
 
-  /* Hikâye */
-  .hikaye { flex: 1; display: flex; flex-direction: column; justify-content: center; max-width: 760px; margin: 0 auto; gap: 22px; }
-  .hikaye .em { font-size: 80px; }
-  .hikaye p { font-size: 26px; line-height: 1.5; margin: 0; }
-  .zaman-cubugu { height: 6px; border-radius: 3px; background: var(--cizgi); overflow: hidden; }
+  /* Hikâye, analiz, tekrar */
+  .hikaye { text-align: center; align-items: center; }
+  .hikaye .em, .analiz .lup, .tekrar-kutu .em { font-size: 5em; line-height: 1; }
+  .hikaye p { font-size: 1.7em; line-height: 1.45; margin: 0; }
+  .zaman-cubugu { width: 100%; height: .35em; border-radius: .2em; background: var(--cizgi); overflow: hidden; }
   .zaman-cubugu i { display: block; height: 100%; background: var(--b); width: 0; animation: dol 10s linear forwards; }
   @keyframes dol { to { width: 100%; } }
-
-  /* Analiz / tekrar */
-  .analiz { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 20px; }
-  .analiz .lup { font-size: 90px; animation: tara 1.1s ease-in-out infinite alternate; }
-  @keyframes tara { from { transform: translateX(-40px) rotate(-10deg); } to { transform: translateX(40px) rotate(10deg); } }
-  .tekrar-kutu { text-align: center; padding: 20px; }
-  .tekrar-kutu .em { font-size: 70px; }
+  .analiz, .tekrar-kutu { text-align: center; align-items: center; }
+  .analiz .lup { animation: tara 1.1s ease-in-out infinite alternate; }
+  @keyframes tara { from { transform: translateX(-2em) rotate(-10deg); } to { transform: translateX(2em) rotate(10deg); } }
+  .sonuc-listesi { width: 100%; max-width: 30em; text-align: left; }
+  .sonuc-listesi div { display: flex; justify-content: space-between; padding: .3em 0; font-size: 1.05em; }
+  .sonuc-listesi span { color: var(--soluk); }
 
   /* Vaka dosyası */
-  .dosya { display: grid; gap: 22px; }
-  @media (min-width: 900px) { .dosya { grid-template-columns: 1fr 1fr; align-items: start; } }
-  .kimlik { position: relative; text-align: center; padding: 26px 20px; border-radius: var(--r);
+  .dosya { flex: 1; min-height: 0; display: grid; gap: 1em; }
+  .dosya > div { min-height: 0; display: flex; flex-direction: column; gap: .7em; }
+  @media (orientation: landscape) { .dosya { grid-template-columns: 1fr 1.15fr; } }
+  .kimlik { position: relative; display: flex; align-items: center; gap: .7em; padding: .7em 1em; border-radius: var(--r);
     background: linear-gradient(160deg, color-mix(in srgb, var(--b) 35%, var(--panel)), var(--panel)); border: 2px solid var(--b); }
-  .damga { display: inline-block; border: 3px solid var(--kotu); color: var(--kotu); padding: 3px 12px; font-weight: 900; letter-spacing: 3px; transform: rotate(-6deg); border-radius: 6px; font-size: 15px; }
-  .kimlik .em { font-size: 64px; margin-top: 6px; }
-  .kimlik .ad { font-size: 44px; font-weight: 900; margin: 4px 0 2px; }
-  .balon { margin-top: 16px; background: var(--panel); border-radius: var(--r); padding: 18px 20px; font-size: 20px; line-height: 1.5; border: 1px solid var(--cizgi); min-height: 110px; }
-  .balon .s { color: var(--vurgu); font-weight: 800; display: block; margin-bottom: 6px; }
-  .harita { background: var(--panel); border-radius: var(--r); padding: 14px; border: 1px solid var(--cizgi); }
-  .harita .baslik { color: var(--soluk); font-size: 15px; margin: 2px 4px 6px; }
-  .harita svg { width: 100%; height: auto; display: block; }
+  .kimlik .em { font-size: 3.2em; line-height: 1; }
+  .kimlik .ad { font-size: 2em; font-weight: 900; line-height: 1.1; }
+  .kimlik .bil { color: var(--soluk); font-size: .9em; }
+  .damga { display: inline-block; border: 3px solid var(--kotu); color: var(--kotu); padding: .15em .6em; font-weight: 900; letter-spacing: .15em; transform: rotate(-6deg); border-radius: .3em; font-size: .7em; }
+  .kimlik .damga { position: absolute; top: .7em; right: .9em; }
+  .balon { background: var(--panel); border-radius: var(--r); padding: .7em 1em; line-height: 1.45; border: 1px solid var(--cizgi); }
+  .balon .s { color: var(--vurgu); font-weight: 800; display: block; margin-bottom: .2em; }
+  .sorgu h3 { margin: 0 0 .4em; font-size: 1em; }
+  .sorgu .secenekler { display: grid; gap: .45em; }
+  .sorgu .sec { font-size: .95em; min-height: 2.5em; padding: .45em .8em; }
+  .kartlar { flex: none; display: grid; gap: .6em; grid-template-columns: 1fr 1fr; }
+  .bilgi-kart { background: var(--panel); border: 1px solid var(--cizgi); border-left: 4px solid var(--b); border-radius: .7em; padding: .55em .8em; display: grid; gap: .2em; align-content: start; }
+  .bilgi-kart b { font-size: .8em; color: var(--b); }
+  .bilgi-kart span { font-size: .85em; line-height: 1.35; }
+  .harita { flex: 1; min-height: 9em; background: var(--panel); border-radius: var(--r); padding: .5em; border: 1px solid var(--cizgi); display: flex; flex-direction: column; }
+  .harita .baslik { color: var(--soluk); font-size: .75em; margin: 0 .3em .2em; }
+  .harita svg { flex: 1; min-height: 0; width: 100%; height: 100%; display: block; }
   .ucus { stroke-dasharray: 600; stroke-dashoffset: 600; animation: ciz 1.2s ease-out forwards; }
   @keyframes ciz { to { stroke-dashoffset: 0; } }
   .ulke { opacity: 0; animation: belir .5s ease-out forwards; }
   @keyframes belir { to { opacity: 1; } }
   .nabiz { animation: nabiz 1.6s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
   @keyframes nabiz { 50% { transform: scale(1.35); opacity: .6; } }
-  .kartlar { display: grid; gap: 12px; margin-bottom: 14px; }
-  @media (min-width: 600px) { .kartlar { grid-template-columns: 1fr 1fr; } }
-  .bilgi-kart { background: var(--panel); border: 1px solid var(--cizgi); border-left: 4px solid var(--b); border-radius: 14px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
-  .bilgi-kart b { font-size: 16px; color: var(--b); }
-  .bilgi-kart span { font-size: 17px; line-height: 1.45; }
-  .sorgu h3 { margin: 18px 0 10px; font-size: 20px; }
-  .sorgu .sec { font-size: 18px; min-height: 60px; }
 
   /* Gizli final dosyası */
-  .final { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 12px;
-    background: radial-gradient(circle, rgba(61,155,224,.22), transparent 70%); }
-  .final .damga { border-color: var(--deniz); color: var(--deniz); }
-  .final .em { font-size: 90px; }
-  .final h2 { font-size: 40px; margin: 0; }
-  .final p { font-size: 22px; line-height: 1.55; max-width: 700px; min-height: 150px; margin: 0; }
+  .final { text-align: center; align-items: center; background: radial-gradient(circle, rgba(61,155,224,.22), transparent 70%); }
+  .final .damga { border-color: var(--deniz); color: var(--deniz); font-size: .9em; }
+  .final .em { font-size: 5em; line-height: 1; }
+  .final h2 { font-size: 2.2em; margin: 0; }
+  .final p { font-size: 1.3em; line-height: 1.55; min-height: 7em; margin: 0; }
 
   /* Puan */
-  .puan-ust { display: grid; gap: 22px; }
-  @media (min-width: 900px) { .puan-ust { grid-template-columns: 1fr 1fr; align-items: start; } }
-  .puanlar { display: grid; gap: 8px; font-size: 19px; }
+  .puan-ust { flex: 1; min-height: 0; display: grid; gap: 1.2em; align-content: start; }
+  .puan-ust > div { display: flex; flex-direction: column; gap: .8em; }
+  @media (orientation: landscape) { .puan-ust { grid-template-columns: 1fr 1fr; } }
+  .puan-ust h3 { margin: 0; font-size: 1.2em; }
+  .puanlar { display: grid; gap: .4em; font-size: 1.1em; }
   .puanlar div { display: flex; justify-content: space-between; }
-  .puanlar .top { border-top: 1px solid var(--cizgi); padding-top: 10px; font-weight: 800; font-size: 24px; }
-  .rozet { text-align: center; padding: 22px; border-radius: var(--r); background: var(--panel); border: 2px dashed var(--vurgu); }
-  .rozet .r { font-size: 40px; font-weight: 900; color: var(--vurgu); }
-  .rozet small { display: block; color: var(--soluk); font-size: 16px; margin-top: 6px; }
+  .puanlar .top { border-top: 1px solid var(--cizgi); padding-top: .5em; font-weight: 800; font-size: 1.25em; }
+  .rozet { text-align: center; padding: 1em; border-radius: var(--r); background: var(--panel); border: 3px dashed var(--vurgu); }
+  .rozet .r { font-size: 2.3em; font-weight: 900; color: var(--vurgu); }
+  .rozet small { display: block; color: var(--soluk); font-size: .9em; margin-top: .3em; }
+  .puan-ust .mini-skor { width: 100%; margin: 0; }
 
   .gorevli { position: absolute; inset: 0; background: rgba(5,10,12,.92); display: flex; align-items: center; justify-content: center; z-index: 10; }
-  .gorevli .kart { width: min(440px, 92%); display: grid; gap: 12px; }
-  .gorevli .kart h3 { margin: 0 0 4px; }
+  .gorevli .kart { width: min(24em, 92%); display: grid; gap: .6em; }
+  .gorevli .kart h3 { margin: 0 0 .2em; }
 </style>
 </head>
 <body>
@@ -552,7 +571,7 @@ function Tablet(root) {
     kok.style.setProperty('--b', B ? B.renk : 'var(--vurgu)');
     const sol = B ? `${B.ikon}</span><div class="birim">${B.ad} Birimi<small>${AYARLAR.sergiAdi} · Deney defteri</small></div>`
                   : `🔍</span><div class="birim">${AYARLAR.sergiAdi}<small>${AYARLAR.altBaslik}</small></div>`;
-    return `<div class="t-ust" data-uzun><span style="font-size:28px">${sol}
+    return `<div class="t-ust" data-uzun><span class="ik">${sol}
       <div class="sag">${d.ad ? '🕵️ ' + kac(d.ad) : ''}${kisaMod() ? '<br><small>Kısa mod</small>' : ''}</div></div>`;
   }
 
@@ -566,6 +585,9 @@ function Tablet(root) {
       <span class="sira">${i + 1}</span><b>${kac(o.ad)}</b><span><span class="rutbe">${rutbe(o)}</span></span><span class="p">${o.puan}</span></div>`).join('')}</div>`;
   }
 
+  const baslik = (b, a) => `<div class="ekran-baslik"><h2 class="t-baslik">${b}</h2>${a ? `<p class="t-aciklama">${a}</p>` : ''}</div>`;
+  const izgara = (n, icerik) => `<div class="izgara n${n}">${icerik}</div>`;
+
   function ciz() {
     let g = '';
     switch (d.adim) {
@@ -577,20 +599,19 @@ function Tablet(root) {
         return bagla();
 
       case 'birim':
-        g = `<h2 class="t-baslik">Vaka kartındaki birim hangisi?</h2>
-          <p class="t-aciklama">Kartın üstündeki simgeye bak ve aynısına dokun.</p>
-          <div class="birimler">${Object.entries(BIRIMLER).map(([k, b]) => `
-            <button class="birim-kart" style="--c:${b.renk}" data-birim="${k}"><span class="em">${b.ikon}</span><b>${b.ad}</b><span>${b.kisa}</span></button>`).join('')}</div>
-          <div class="alt-sira"><button class="ikincil" data-e="iptal">Vazgeç</button></div>`;
+        g = baslik('Vaka kartındaki birim hangisi?', 'Kartın üstündeki simgeye bak ve aynısına dokun.')
+          + izgara(3, Object.entries(BIRIMLER).map(([k, b]) => `
+            <button class="birim-kart" style="--c:${b.renk}" data-birim="${k}"><span class="em">${b.ikon}</span><b>${b.ad}</b><span class="k">${b.kisa}</span></button>`).join(''))
+          + `<div class="alt-sira"><button class="ikincil" data-e="iptal">Vazgeç</button></div>`;
         break;
 
       case 'ad': {
         const o = d.ad.trim().length >= 2 ? Depo.oyuncu(d.ad) : null;
-        g = `<h2 class="t-baslik">Dedektif adın ne?</h2>
-          <p class="t-aciklama">Bir takma ad yaz ya da zarı at. Gerçek ismini yazma. Grupla geldiyseniz tek bir takım adı yeter.</p>
-          <div class="ad-sira"><input class="ad-girdi" maxlength="18" autocomplete="off" autocapitalize="words" placeholder="örn. Keskin Göz" value="${kac(d.ad)}">
-          <button class="zar" data-e="zar">🎲 Bana ad ver</button></div>
-          <div class="uyari">${o ? donusMesaji(o) : ''}</div>
+        g = `<div class="orta">
+            ${baslik('Dedektif adın ne?', 'Bir takma ad yaz ya da zarı at. Gerçek ismini yazma. Grupla geldiyseniz tek bir takım adı yeter.')}
+            <div class="ad-sira"><input class="ad-girdi" maxlength="18" autocomplete="off" autocapitalize="words" placeholder="örn. Keskin Göz" value="${kac(d.ad)}">
+            <button class="zar" data-e="zar">🎲 Bana ad ver</button></div>
+            <div class="uyari">${o ? donusMesaji(o) : ''}</div></div>
           <div class="alt-sira"><button class="ikincil" data-e="geri">← Geri</button>
           <button class="buyuk" data-e="adTamam" ${d.ad.trim().length < 2 ? 'disabled' : ''}>Devam</button></div>`;
         break;
@@ -598,23 +619,23 @@ function Tablet(root) {
 
       case 'hikaye': {
         const B = BIRIMLER[d.birim];
-        g = `<div class="hikaye"><div class="em">${B.ikon}</div>
+        g = `<div class="orta hikaye"><div class="em">${B.ikon}</div>
           <p>Dedektif <b>${kac(d.ad)}</b>, ${B.hikaye}</p>
-          <div class="zaman-cubugu"><i style="animation-duration:${AYARLAR.hikayeSn}s"></i></div>
-          <button class="buyuk" data-e="testBasla">Hadi başlayalım</button></div>`;
+          <div class="zaman-cubugu"><i style="animation-duration:${AYARLAR.hikayeSn}s"></i></div></div>
+          <div class="alt-sira"><button class="buyuk" data-e="testBasla">Hadi başlayalım</button></div>`;
         break;
       }
 
       case 'test': {
         const t = testler()[d.i];
-        g = ilerleme() + `<h2 class="t-baslik">${d.i + 1}. ${t.ad}</h2><p class="t-aciklama">${t.nasil}</p>`;
+        g = ilerleme() + baslik(`${d.i + 1}. ${t.ad}`, t.nasil);
         if (t.tip === 'secim') {
-          g += `<p class="soru">${t.soru}</p>
-            <div class="secenekler genis">${t.secenekler.map(s => `<button class="sec ${d.sonuc[t.id] === s ? 'secili' : ''}" data-sec="${kac(s)}">${kac(s)}</button>`).join('')}</div>`;
+          g += `<p class="soru">${t.soru}</p>` + izgara(t.secenekler.length,
+            t.secenekler.map(s => `<button class="sec ${d.sonuc[t.id] === s ? 'secili' : ''}" data-sec="${kac(s)}">${kac(s)}</button>`).join(''));
         } else if (t.tip === 'sayi') {
           const v = d.sonucTaslak ?? d.sonuc[t.id];
-          g += `<div class="olcum"><label>${t.soru} (${t.birim})<input inputmode="decimal" data-sayi value="${v ?? ''}" placeholder="0"></label></div>
-            <div class="uyari" data-uyari></div>`;
+          g += `<div class="orta"><div class="olcum"><label>${t.soru} (${t.birim})<input inputmode="decimal" data-sayi value="${v ?? ''}" placeholder="0"></label></div>
+            <div class="uyari" data-uyari></div></div>`;
         } else if (t.tip === 'yogunluk') {
           g += yogunlukCiz();
         }
@@ -625,26 +646,24 @@ function Tablet(root) {
 
       case 'tahmin': {
         const adaylar = NUMUNELER.filter(n => n.birim === d.birim);
-        g = `<h2 class="t-baslik">Tahminin ne?</h2>
-          <p class="t-aciklama">İpuçlarını topladın. Laboratuvar sonuç vermeden önce sen tahmin et. Doğru tahmin +${PUAN.tahmin} puan.</p>
-          <div class="secenekler iki">${adaylar.map(n => `<button class="sec ${d.tahmin === n.id ? 'secili' : ''}" data-tahmin="${n.id}"><span class="em">${n.em}</span>${n.ad}</button>`).join('')}</div>
-          <div class="alt-sira"><button class="ikincil" data-e="geri">← Geri</button>
+        g = baslik('Tahminin ne?', `İpuçlarını topladın. Laboratuvar sonuç vermeden önce sen tahmin et. Doğru tahmin +${PUAN.tahmin} puan.`)
+          + izgara(adaylar.length, adaylar.map(n => `<button class="sec ${d.tahmin === n.id ? 'secili' : ''}" data-tahmin="${n.id}"><span class="em">${n.em}</span>${n.ad}</button>`).join(''))
+          + `<div class="alt-sira"><button class="ikincil" data-e="geri">← Geri</button>
           <button class="buyuk" data-e="analiz" ${d.tahmin ? '' : 'disabled'}>Laboratuvara gönder</button></div>`;
         break;
       }
 
       case 'analiz':
-        g = `<div class="analiz"><div class="lup">🔍</div><h2 class="t-baslik">Laboratuvar karşılaştırıyor…</h2>
+        g = `<div class="orta analiz"><div class="lup">🔍</div><h2 class="t-baslik">Laboratuvar karşılaştırıyor…</h2>
           <p class="t-aciklama">Sonuçların, öğrencilerin referans ölçümleriyle eşleştiriliyor.</p></div>`;
         break;
 
       case 'tekrar': {
         const cok = d.bilgi === 'cok';
-        g = `<div class="tekrar-kutu"><div class="em">🧐</div><h2 class="t-baslik">Gözlemi tekrarla</h2>
-          <p class="t-aciklama" style="margin:0 auto 22px">${cok ? 'Sonuçların birden fazla numuneye uyuyor. Bir testi daha dikkatli yapalım.'
-            : 'Sonuçlar birbiriyle çelişiyor. Hiçbir numune bu sonuçların hepsine uymuyor.'} Görevliden yardım iste ve testleri bir kez daha yap.</p></div>
-          <div class="kart">${testler().filter(t => !t.puansiz).map(t => `<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:18px">
-            <span style="color:var(--soluk)">${t.ad}</span><b>${degerYaz(t)}</b></div>`).join('')}</div>
+        g = `<div class="orta tekrar-kutu"><div class="em">🧐</div><h2 class="t-baslik">Gözlemi tekrarla</h2>
+          <p class="t-aciklama">${cok ? 'Sonuçların birden fazla numuneye uyuyor. Bir testi daha dikkatli yapalım.'
+            : 'Sonuçlar birbiriyle çelişiyor. Hiçbir numune bu sonuçların hepsine uymuyor.'} Görevliden yardım iste ve testleri bir kez daha yap.</p>
+          <div class="kart sonuc-listesi">${testler().filter(t => !t.puansiz).map(t => `<div><span>${t.ad}</span><b>${degerYaz(t)}</b></div>`).join('')}</div></div>
           <div class="alt-sira"><button class="buyuk" data-e="bastan">Testlere dön</button></div>`;
         break;
       }
@@ -653,20 +672,20 @@ function Tablet(root) {
         const n = numune(d.bilgi.numuneId);
         const B = KART_BASLIK[n.birim] || KART_BASLIK.genel;
         const kart = (i, anahtar) => `<div class="bilgi-kart"><b>${B[i]}</b><span>${kac(n.kartlar[anahtar])}</span></div>`;
-        g = `<div class="dosya"><div>
+        g = `<div class="dosya"><div class="sol">
             <div class="kimlik"><span class="damga">ÇÖZÜLDÜ</span><div class="em">${n.em}</div>
-              <div class="ad">${kac(n.ad)}</div><div style="color:var(--soluk)">${kac(n.bilimsel)}</div></div>
+              <div><div class="ad">${kac(n.ad)}</div><div class="bil">${kac(n.bilimsel)}</div></div></div>
             <div class="balon" data-balon><span class="s">🗣️ ${kac(n.ad)} konuşuyor:</span>${kac(n.konusma)}</div>
             <div class="sorgu"><h3>Sorgu odası · Bir soru sor</h3>
-            <div class="secenekler">${n.sorular.map((q, k) => `<button class="sec" data-soru="${k}"><span class="em" style="font-size:22px">${SORU_IKON[q.t] || '❓'}</span>${kac(q.s)}</button>`).join('')}</div></div></div>
-          <div><div class="kartlar">${kart(0, 'memleket')}${kart(1, 'dunya')}${kart(2, 'hamdan')}${kart(3, 'hayat')}</div>
+            <div class="secenekler">${n.sorular.map((q, k) => `<button class="sec" data-soru="${k}"><span class="em">${SORU_IKON[q.t] || '❓'}</span>${kac(q.s)}</button>`).join('')}</div></div></div>
+          <div class="sag"><div class="kartlar">${kart(0, 'memleket')}${kart(1, 'dunya')}${kart(2, 'hamdan')}${kart(3, 'hayat')}</div>
             ${n.harita ? `<div class="harita"><div class="baslik">${kac(n.harita.baslik)}</div>${haritaSvg(n.harita)}</div>` : ''}</div></div>
           <div class="alt-sira"><button class="buyuk" data-e="dosyaBitti">Puanımı göster →</button></div>`;
         break;
       }
 
       case 'final':
-        g = `<div class="final"><span class="damga">ÇOK GİZLİ</span><div class="em">${FINAL.em}</div>
+        g = `<div class="orta final"><span class="damga">ÇOK GİZLİ</span><div class="em">${FINAL.em}</div>
           <h2>${kac(FINAL.baslik)}</h2><p data-yaz></p></div>
           <div class="alt-sira"><button class="buyuk" data-e="finalBitti">Devam →</button></div>`;
         break;
@@ -674,17 +693,16 @@ function Tablet(root) {
       case 'puan': {
         const s = d.bilgi;
         const o = Depo.oyuncu(d.ad);
-        const sira = Depo.sirala().findIndex(x => x === o || x.ad === o.ad) + 1;
+        const sira = Depo.sirala().findIndex(x => x.ad === o.ad) + 1;
         const kalan = Object.keys(BIRIMLER).filter(k => !o.birimler[k]);
-        g = `<div class="puan-ust"><div>
-            <h2 class="t-baslik">Tebrikler, ${kac(o.ad)}!</h2>
-            <p class="t-aciklama">Skor tablosunda <b style="color:var(--yazi)">${sira}. sıradasın.</b></p>
+        g = `<div class="puan-ust"><div class="sol">
+            ${baslik(`Tebrikler, ${kac(o.ad)}!`, `Skor tablosunda <b class="vurgu-yazi">${sira}. sıradasın.</b>`)}
             <div class="kart puanlar">${s.kalemler.map(k => `<div><span>${k[0]}</span><b>+${k[1]}</b></div>`).join('')}
               <div class="top"><span>Toplam puanın</span><span>${o.puan}</span></div></div>
-            <div class="rozet" style="margin-top:18px"><div class="r">${rutbe(o) === 'Komiser' ? '🎖️' : '⭐'} ${rutbe(o)}</div>
+            <div class="rozet"><div class="r">${rutbe(o) === 'Komiser' ? '🎖️' : '⭐'} ${rutbe(o)}</div>
               <small>Görevliye göster: dedektif kartına <b>${rutbe(o)}</b> damgası vurulsun. Fındığını almayı unutma!</small></div>
-            ${kalan.length ? `<p class="t-aciklama" style="margin-top:16px">Komiser olmak için kalan birimler: <b style="color:var(--yazi)">${kalan.map(k => BIRIMLER[k].ikon + ' ' + BIRIMLER[k].ad).join(', ')}</b>. İstersen sonra aynı adla tekrar gel.</p>` : ''}
-          </div><div><h3 style="margin:0 0 8px">🏆 Skor tablosu</h3>${miniSkor(o.ad)}</div></div>
+            ${kalan.length ? `<p class="t-aciklama">Komiser olmak için kalan birimler: <b class="vurgu-yazi">${kalan.map(k => BIRIMLER[k].ikon + ' ' + BIRIMLER[k].ad).join(', ')}</b>. İstersen sonra aynı adla tekrar gel.</p>` : ''}
+          </div><div class="sag"><h3>🏆 Skor tablosu</h3>${miniSkor(o.ad, 8)}</div></div>
           <div class="alt-sira"><button class="buyuk" data-e="bitir">Vakayı kapat</button></div>`;
         break;
       }
@@ -709,35 +727,35 @@ function Tablet(root) {
     const ulkeler = h.noktalar || [];
     const parca = ulkeler.map((u, i) => {
       const a = (-90 + (i + 0.5) * 360 / ulkeler.length) * Math.PI / 180;
-      const x = cx + Math.cos(a) * 290, y = cy + Math.sin(a) * 150;
-      const w = u.length * 15 + 40;
+      const x = cx + Math.cos(a) * 230, y = cy + Math.sin(a) * 150;
+      const w = u.length * 19 + 48;
       const gec = 0.6 + i * 0.45;
       const kx = (cx + x) / 2 + Math.sin(a) * 40, ky = (cy + y) / 2 - Math.cos(a) * 40;
       return `<path class="ucus" d="M${cx},${cy} Q${kx},${ky} ${x},${y}" fill="none" stroke="#f2c94c" stroke-width="3" stroke-linecap="round" style="animation-delay:${gec}s"/>
-        <g class="ulke" style="animation-delay:${gec + 1}s"><rect x="${x - w / 2}" y="${y - 24}" width="${w}" height="48" rx="24" fill="#1d2c36" stroke="#f2c94c"/>
-        <text x="${x}" y="${y + 9}" text-anchor="middle" fill="#e9f1f4" font-size="26" font-weight="700">${kac(u)}</text></g>`;
+        <g class="ulke" style="animation-delay:${gec + 1}s"><rect x="${x - w / 2}" y="${y - 30}" width="${w}" height="60" rx="30" fill="#1d2c36" stroke="#f2c94c" stroke-width="2"/>
+        <text x="${x}" y="${y + 12}" text-anchor="middle" fill="#e9f1f4" font-size="34" font-weight="700">${kac(u)}</text></g>`;
     }).join('');
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${kac(h.baslik)}">
-      <ellipse cx="${cx}" cy="${cy}" rx="320" ry="180" fill="none" stroke="#2a3d4a" stroke-dasharray="4 8"/>
+      <ellipse cx="${cx}" cy="${cy}" rx="260" ry="170" fill="none" stroke="#2a3d4a" stroke-dasharray="4 8"/>
       ${parca}
       <circle class="nabiz" cx="${cx}" cy="${cy}" r="18" fill="#ef6b5b" opacity=".5"/>
       <circle cx="${cx}" cy="${cy}" r="10" fill="#ef6b5b"/>
-      <text x="${cx}" y="${cy + 46}" text-anchor="middle" fill="#e9f1f4" font-size="26" font-weight="800">${kac(h.merkez)}</text>
+      <text x="${cx}" y="${cy + 56}" text-anchor="middle" fill="#e9f1f4" font-size="34" font-weight="800">${kac(h.merkez)}</text>
     </svg>`;
   }
 
   /* ---------- yoğunluk: görevli sorusu → batar mı? → ölçüm ---------- */
   function yogunlukCiz() {
     const y = d.yog || (d.yog = { asama: 'sor', kutle: '', ilk: '', son: '' });
-    if (y.asama === 'sor') return `<p class="soru">Görevliye sor: Bu numune suya konur mu?</p>
-      <div class="secenekler iki"><button class="sec" data-yog="evet">Evet, ölçelim</button><button class="sec" data-yog="hayir">Hayır, atla</button></div>`;
-    if (y.asama === 'tahmin') return `<p class="soru">Önce tahmin et: Numune suda batar mı? (+${PUAN.batar} puan)</p>
-      <div class="secenekler iki"><button class="sec" data-batar="batar">⬇️ Batar</button><button class="sec" data-batar="yuzer">⬆️ Yüzer</button></div>`;
-    return `<div class="olcum">
+    if (y.asama === 'sor') return `<p class="soru">Görevliye sor: Bu numune suya konur mu?</p>`
+      + izgara(2, `<button class="sec" data-yog="evet"><span class="em">💧</span>Evet, ölçelim</button><button class="sec" data-yog="hayir"><span class="em">⏭️</span>Hayır, atla</button>`);
+    if (y.asama === 'tahmin') return `<p class="soru">Önce tahmin et: Numune suda batar mı? (+${PUAN.batar} puan)</p>`
+      + izgara(2, `<button class="sec" data-batar="batar"><span class="em">⬇️</span>Batar</button><button class="sec" data-batar="yuzer"><span class="em">⬆️</span>Yüzer</button>`);
+    return `<div class="orta"><div class="olcum">
       <label>Kütle (g)<input inputmode="decimal" data-yg="kutle" value="${kac(y.kutle)}" placeholder="0,00"></label>
       <label>İlk su seviyesi (ml)<input inputmode="decimal" data-yg="ilk" value="${kac(y.ilk)}" placeholder="0"></label>
       <label>Numuneyle seviye (ml)<input inputmode="decimal" data-yg="son" value="${kac(y.son)}" placeholder="0"></label></div>
-      <div class="hesap" data-hesap>${hesapYaz()}</div>`;
+      <div class="hesap" data-hesap>${hesapYaz()}</div></div>`;
   }
   function yogunlukHesap() {
     const y = d.yog; if (!y) return null;
@@ -900,7 +918,7 @@ function Tablet(root) {
 
   function geri() {
     d.sonucTaslak = undefined;
-    if (d.adim === 'ad') return git('birim');
+    if (d.adim === 'ad') { d.birim = null; return git('birim'); }
     if (d.adim === 'tahmin') { d.i = testler().length - 1; return git('test'); }
     const t = testler()[d.i];
     if (t?.tip === 'yogunluk' && d.yog && d.yog.asama !== 'sor') { d.yog.asama = d.yog.asama === 'olc' ? 'tahmin' : 'sor'; return ciz(); }
@@ -918,7 +936,7 @@ function Tablet(root) {
       <button class="sec" data-g="tam">⛶ Tam ekran</button>
       <button class="sec" data-g="bekle">↩️ Vakayı iptal et, bekleme ekranına dön</button>
       <button class="sec" data-g="sifir">🗑️ Skor tablosunu sıfırla</button>
-      <button class="buyuk" data-g="kapat" style="margin-top:6px">Kapat</button></div>`;
+      <button class="buyuk" data-g="kapat">Kapat</button></div>`;
     kok.appendChild(m);
     m.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
       const g = b.dataset.g;
