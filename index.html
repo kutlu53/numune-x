@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d1418">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Numune X – Yerli Malı Dedektifleri</title>
+<style>
+  :root {
+    --zemin: #0d1418; --panel: #16222a; --panel2: #1d2c36; --cizgi: #2a3d4a;
+    --yazi: #e9f1f4; --soluk: #8fa6b2; --vurgu: #f2c94c; --kotu: #ef6b5b;
+    --yeralti: #d08a4a; --toprak: #6dbb58; --deniz: #3d9be0; --r: 18px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; min-width: 0; }
+  html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--yazi);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+  body { overscroll-behavior: none; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+  input { font: inherit; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  .tablet { --b: var(--vurgu); position: relative; min-height: 100vh; display: flex; flex-direction: column; user-select: none; }
+  .t-ust { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: var(--panel); border-bottom: 3px solid var(--b); }
+  .t-ust .birim { font-weight: 800; font-size: 19px; }
+  .t-ust .birim small { display: block; font-weight: 500; color: var(--soluk); font-size: 13px; }
+  .t-ust .sag { margin-left: auto; color: var(--soluk); font-size: 15px; text-align: right; }
+  .t-govde { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 24px 22px 28px; display: flex; flex-direction: column; }
+  .t-baslik { font-size: 28px; font-weight: 800; margin: 0 0 8px; }
+  .t-aciklama { color: var(--soluk); font-size: 18px; line-height: 1.5; margin: 0 0 22px; max-width: 760px; }
+  .soru { font-size: 20px; font-weight: 700; margin: 0 0 12px; }
+  .ilerleme { display: flex; gap: 8px; margin-bottom: 18px; }
+  .ilerleme i { flex: 1; height: 6px; border-radius: 3px; background: var(--cizgi); }
+  .ilerleme i.tamam { background: var(--b); }
+  .ilerleme i.simdi { background: var(--yazi); }
+  .secenekler { display: grid; gap: 12px; }
+  .secenekler.iki { grid-template-columns: 1fr 1fr; }
+  @media (min-width: 900px) { .secenekler.genis { grid-template-columns: 1fr 1fr; } }
+  .sec { min-height: 76px; padding: 16px 20px; border-radius: 16px; background: var(--panel2); border: 2px solid var(--cizgi);
+    font-size: 22px; font-weight: 600; text-align: left; display: flex; align-items: center; gap: 12px; }
+  .sec .em { font-size: 30px; }
+  .sec.secili { border-color: var(--b); background: color-mix(in srgb, var(--b) 22%, var(--panel2)); }
+  .sec:active { transform: scale(.985); }
+  .buyuk { padding: 22px; border-radius: 16px; background: var(--b); color: #10181c; font-size: 24px; font-weight: 800; width: 100%; }
+  .buyuk:disabled { opacity: .35; }
+  .ikincil { padding: 14px 18px; border-radius: 14px; background: transparent; border: 2px solid var(--cizgi); color: var(--soluk); font-size: 18px; font-weight: 600; flex: none; }
+  .alt-sira { display: flex; gap: 12px; margin-top: auto; padding-top: 20px; align-items: center; }
+  .ad-sira { display: flex; gap: 12px; }
+  .ad-girdi { flex: 1; font-size: 30px; padding: 18px 20px; border-radius: 16px; border: 2px solid var(--cizgi); background: var(--panel2); color: var(--yazi); outline: none; }
+  .ad-girdi:focus { border-color: var(--b); }
+  .zar { flex: none; padding: 0 22px; border-radius: 16px; background: var(--panel2); border: 2px solid var(--b); font-size: 20px; font-weight: 700; }
+  .uyari { color: var(--vurgu); font-size: 17px; min-height: 26px; margin-top: 10px; }
+  .olcum { display: grid; gap: 14px; max-width: 620px; }
+  .olcum label { display: grid; grid-template-columns: 1fr 170px; align-items: center; gap: 12px; font-size: 20px; }
+  .olcum input { font-size: 28px; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--cizgi); background: var(--panel2); color: var(--yazi); width: 100%; text-align: right; outline: none; }
+  .olcum input:focus { border-color: var(--b); }
+  .hesap { margin-top: 16px; padding: 16px 18px; border-radius: 14px; background: var(--panel); font-size: 20px; min-height: 60px; max-width: 620px; }
+  .hesap b { color: var(--b); font-size: 26px; }
+  .kart { background: var(--panel); border-radius: var(--r); padding: 20px 22px; border: 1px solid var(--cizgi); }
+
+  /* Bekleme ekranı */
+  .bekleme { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px 22px; gap: 18px;
+    background: radial-gradient(ellipse at 50% 30%, #1d3341 0%, var(--zemin) 65%); }
+  .bekleme .lup { font-size: 96px; }
+  .bekleme h1 { font-size: clamp(48px, 9vw, 92px); margin: 0; font-weight: 900; line-height: 1; }
+  .bekleme h1 span { color: var(--vurgu); }
+  .bekleme .alt { color: var(--soluk); font-size: 22px; margin: 0; }
+  .bekleme .cagri { margin-top: 10px; padding: 18px 34px; border-radius: 999px; background: var(--vurgu); color: #1a1a1a; font-size: 24px; font-weight: 800; animation: nefes 2s ease-in-out infinite; }
+  @keyframes nefes { 50% { transform: scale(1.05); } }
+  .mini-skor { width: min(560px, 100%); margin-top: 16px; display: grid; gap: 6px; text-align: left; }
+  .mini-skor .satir { display: grid; grid-template-columns: 34px 1fr auto auto; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.05); font-size: 18px; }
+  .mini-skor .satir.ben { outline: 2px solid var(--b); background: color-mix(in srgb, var(--b) 18%, transparent); }
+  .mini-skor .sira { color: var(--soluk); font-weight: 800; }
+  .mini-skor .p { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rutbe { display: inline-block; padding: 3px 11px; border-radius: 999px; background: var(--vurgu); color: #1a1a1a; font-weight: 800; font-size: 14px; }
+
+  /* Birim seçimi */
+  .birimler { display: grid; gap: 14px; }
+  @media (min-width: 900px) { .birimler { grid-template-columns: repeat(3, 1fr); } }
+  .birim-kart { padding: 26px 22px; border-radius: var(--r); background: var(--panel2); border: 3px solid var(--c); text-align: left; display: grid; gap: 6px; }
+  .birim-kart .em { font-size: 54px; }
+  .birim-kart b { font-size: 28px; }
+  .birim-kart span { color: var(--soluk); font-size: 17px; }
+
+  /* Hikâye */
+  .hikaye { flex: 1; display: flex; flex-direction: column; justify-content: center; max-width: 760px; margin: 0 auto; gap: 22px; }
+  .hikaye .em { font-size: 80px; }
+  .hikaye p { font-size: 26px; line-height: 1.5; margin: 0; }
+  .zaman-cubugu { height: 6px; border-radius: 3px; background: var(--cizgi); overflow: hidden; }
+  .zaman-cubugu i { display: block; height: 100%; background: var(--b); width: 0; animation: dol 10s linear forwards; }
+  @keyframes dol { to { width: 100%; } }
+
+  /* Analiz / tekrar */
+  .analiz { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 20px; }
+  .analiz .lup { font-size: 90px; animation: tara 1.1s ease-in-out infinite alternate; }
+  @keyframes tara { from { transform: translateX(-40px) rotate(-10deg); } to { transform: translateX(40px) rotate(10deg); } }
+  .tekrar-kutu { text-align: center; padding: 20px; }
+  .tekrar-kutu .em { font-size: 70px; }
+
+  /* Vaka dosyası */
+  .dosya { display: grid; gap: 22px; }
+  @media (min-width: 900px) { .dosya { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .kimlik { position: relative; text-align: center; padding: 26px 20px; border-radius: var(--r);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--b) 35%, var(--panel)), var(--panel)); border: 2px solid var(--b); }
+  .damga { display: inline-block; border: 3px solid var(--kotu); color: var(--kotu); padding: 3px 12px; font-weight: 900; letter-spacing: 3px; transform: rotate(-6deg); border-radius: 6px; font-size: 15px; }
+  .kimlik .em { font-size: 64px; margin-top: 6px; }
+  .kimlik .ad { font-size: 44px; font-weight: 900; margin: 4px 0 2px; }
+  .balon { margin-top: 16px; background: var(--panel); border-radius: var(--r); padding: 18px 20px; font-size: 20px; line-height: 1.5; border: 1px solid var(--cizgi); min-height: 110px; }
+  .balon .s { color: var(--vurgu); font-weight: 800; display: block; margin-bottom: 6px; }
+  .harita { background: var(--panel); border-radius: var(--r); padding: 14px; border: 1px solid var(--cizgi); }
+  .harita .baslik { color: var(--soluk); font-size: 15px; margin: 2px 4px 6px; }
+  .harita svg { width: 100%; height: auto; display: block; }
+  .ucus { stroke-dasharray: 600; stroke-dashoffset: 600; animation: ciz 1.2s ease-out forwards; }
+  @keyframes ciz { to { stroke-dashoffset: 0; } }
+  .ulke { opacity: 0; animation: belir .5s ease-out forwards; }
+  @keyframes belir { to { opacity: 1; } }
+  .nabiz { animation: nabiz 1.6s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+  @keyframes nabiz { 50% { transform: scale(1.35); opacity: .6; } }
+  .kartlar { display: grid; gap: 12px; margin-bottom: 14px; }
+  @media (min-width: 600px) { .kartlar { grid-template-columns: 1fr 1fr; } }
+  .bilgi-kart { background: var(--panel); border: 1px solid var(--cizgi); border-left: 4px solid var(--b); border-radius: 14px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+  .bilgi-kart b { font-size: 16px; color: var(--b); }
+  .bilgi-kart span { font-size: 17px; line-height: 1.45; }
+  .sorgu h3 { margin: 18px 0 10px; font-size: 20px; }
+  .sorgu .sec { font-size: 18px; min-height: 60px; }
+
+  /* Gizli final dosyası */
+  .final { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 12px;
+    background: radial-gradient(circle, rgba(61,155,224,.22), transparent 70%); }
+  .final .damga { border-color: var(--deniz); color: var(--deniz); }
+  .final .em { font-size: 90px; }
+  .final h2 { font-size: 40px; margin: 0; }
+  .final p { font-size: 22px; line-height: 1.55; max-width: 700px; min-height: 150px; margin: 0; }
+
+  /* Puan */
+  .puan-ust { display: grid; gap: 22px; }
+  @media (min-width: 900px) { .puan-ust { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .puanlar { display: grid; gap: 8px; font-size: 19px; }
+  .puanlar div { display: flex; justify-content: space-between; }
+  .puanlar .top { border-top: 1px solid var(--cizgi); padding-top: 10px; font-weight: 800; font-size: 24px; }
+  .rozet { text-align: center; padding: 22px; border-radius: var(--r); background: var(--panel); border: 2px dashed var(--vurgu); }
+  .rozet .r { font-size: 40px; font-weight: 900; color: var(--vurgu); }
+  .rozet small { display: block; color: var(--soluk); font-size: 16px; margin-top: 6px; }
+
+  .gorevli { position: absolute; inset: 0; background: rgba(5,10,12,.92); display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .gorevli .kart { width: min(440px, 92%); display: grid; gap: 12px; }
+  .gorevli .kart h3 { margin: 0 0 4px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+'use strict';
+
+/* =====================================================================
+   1) AYARLAR
+   ===================================================================== */
+const AYARLAR = {
+  sergiAdi: 'Numune X',
+  altBaslik: 'Yerli Malı Dedektifleri',
+  testBeklemeSn: 180,     // Testler sırasında bu kadar saniye dokunulmazsa bekleme ekranına döner
+  sonucBeklemeSn: 90,     // Dosya ve puan ekranında bu kadar saniye sonra döner
+  hikayeSn: 10,
+};
+
+const PUAN = { vaka: 100, tahmin: 50, batar: 20, tuzTahmin: 30 };
+
+// "Bana ad ver" düğmesi için
+const AD_SIFAT = ['Keskin', 'Çevik', 'Sessiz', 'Meraklı', 'Zeki', 'Titiz', 'Cesur', 'Sabırlı', 'Gözü Pek', 'Hızlı'];
+const AD_HAYVAN = ['Baykuş', 'Tilki', 'Kartal', 'Vaşak', 'Şahin', 'Yunus', 'Kunduz', 'Atmaca', 'Karınca', 'Arı'];
+
+/* =====================================================================
+   2) VERİ — öğrencilerin düzenleyeceği bölüm
+   Referans değerler rehberdeki "Beklenen gözlemler" tablolarından alındı.
+   Öğrenciler kendi ölçümlerini yaptıktan sonra buradaki değerleri günceller.
+   Ürün bilgileri kaynaklardan derlendi (kaynak listesi rehberde); sergiden önce
+   öğrenciler kontrol edip kendi cümleleriyle yeniden yazabilir.
+   ===================================================================== */
+const BIRIMLER = {
+  yeralti: { ad: 'Yer Altı', ikon: '⛏️', renk: 'var(--yeralti)', kisa: 'Taşlar ve madenler',
+    hikaye: 'Kazı alanından kimliği belirsiz bir taş geldi. Etiketi kaybolmuş. Sertliğini, çizgi rengini ve sirkeye tepkisini ölçerek bu taşın kim olduğunu bul.' },
+  toprak:  { ad: 'Toprak',   ikon: '🌱', renk: 'var(--toprak)',  kisa: 'Tarım ve doğal lifler',
+    hikaye: 'Gizemli bir numune laboratuvara ulaştı ama onu görmene izin yok! Mikroskop, büyüteç, koku ve dokunma ipuçlarıyla ne olduğunu çöz.' },
+  deniz:   { ad: 'Deniz',    ikon: '🌊', renk: 'var(--deniz)',   kisa: 'Mavi Vatan suları',
+    hikaye: 'Bir şişe deniz suyu bulundu, üzerinde yalnızca bir harf var. Tuzluluğunu ölç ve suyun hangi denizden geldiğini bul.' },
+};
+
+const TESTLER = {
+  yeralti: [
+    { id: 'sertlik', ad: 'Sertlik', tip: 'secim',
+      nasil: 'Numunenin düz yüzünü önce tırnağınla, sonra bakır parayla çizmeye çalış. Sonra numunenin köşesiyle camı çizmeyi dene.',
+      soru: 'Sonucu seç (tırnaktan başlayarak ilk tutanı):',
+      secenekler: ['Tırnak çizer', 'Para çizer', 'Para çizemez', 'Camı çizer'] },
+    { id: 'cizgi', ad: 'Çizgi rengi', tip: 'secim',
+      nasil: 'Numuneyi porselen karonun pürüzlü arka yüzüne bir kez sürt. Kalan tozun rengine bak.',
+      soru: 'Toz hangi renk?',
+      secenekler: ['Beyaz', 'Kahverengi', 'Diğer'] },
+    { id: 'sirke', ad: 'Sirke', tip: 'secim',
+      nasil: 'Küçük parçayı petri kabına koy, 2–3 damla sirke damlat ve 10 saniye izle.',
+      soru: 'Kabarcık çıktı mı?',
+      secenekler: ['Kabarcık var', 'Kabarcık yok'] },
+    { id: 'yogunluk', ad: 'Yoğunluk', tip: 'yogunluk', kisaModdaAtla: true,
+      nasil: 'Numuneyi tart. Silindirdeki su seviyesini oku, numuneyi bırak, yeni seviyeyi oku.' },
+  ],
+  toprak: [
+    { id: 'mikroskop', ad: 'Mikroskop', tip: 'secim',
+      nasil: 'Mikroskoba bak. Odak ayarına yalnız görevli dokunur.',
+      soru: 'Ne görüyorsun?',
+      secenekler: ['Lifler', 'Hücreli doku', 'İnce zar'] },
+    { id: 'buyutec', ad: 'Büyüteç', tip: 'secim', kisaModdaAtla: true,
+      nasil: 'Küçük parçaya üstten ışıkla, büyüteçle bak.',
+      soru: 'Yüzey nasıl?',
+      secenekler: ['Pürüzlü', 'Düz ve parlak', 'Tüylü'] },
+    { id: 'koku', ad: 'Koku', tip: 'secim',
+      nasil: 'Kavanozun kapağını aç, kokuyu elinle kendine doğru yelpazele. Burnunu kavanoza dayama.',
+      soru: 'Nasıl kokuyor?',
+      secenekler: ['Çiçeksi', 'Kuruyemiş', 'Meyvemsi', 'Kokusuz'] },
+    { id: 'dokunma', ad: 'Dokunma', tip: 'secim',
+      nasil: 'Elini kör kutuya sok ve numuneye dokun.',
+      soru: 'Ne hissettin?',
+      secenekler: ['Sert kabuk', 'Yumuşak ve yapışkan', 'Kaygan', 'Yünlü', 'Kuru ve hafif'] },
+  ],
+  deniz: [
+    { id: 'tuzTahmin', ad: 'Tahmin', tip: 'secim', puansiz: true,
+      nasil: 'Ölçmeden önce bir tahmin yap.',
+      soru: 'Sence bu su ne kadar tuzlu?',
+      secenekler: ['Az tuzlu', 'Orta', 'Çok tuzlu'] },
+    { id: 'tuzluluk', ad: 'Tuzluluk', tip: 'sayi', birim: '‰', min: 0, max: 60,
+      nasil: 'Pipetle prizmaya 2–3 damla koy, kapağı kapat. Işığa tut, okülerden bak. Mavi ile beyazın ayrıldığı çizginin ‰ değerini oku.',
+      soru: 'Okuduğun değer' },
+  ],
+};
+
+// Tuz tahmini kategorileri (‰). Aralıklar alttan dahil, üstten hariç: 20 → Marmara
+const TUZ_KATEGORI = v => v < 20 ? 'Az tuzlu' : v < 31 ? 'Orta' : 'Çok tuzlu';
+
+/* Her numunenin dosyası:
+   kartlar  → vaka dosyasındaki dört kart (memleket, dunya, hamdan, hayat)
+   harita   → animasyon: ortada çıkış noktası, çevrede ülkeler ya da adımlar
+   sorular  → sorgu odası; t: 'bilim' (testle bağlantılı), 'yerli' (yerli üretim), 'ilginc' (biliyor muydun?)
+   Rakamların kaynakları rehberdeki "Ürün dosyaları" bölümünde. Rakamlar yıla göre değişir;
+   sergiden önce öğrenciler kaynağı açıp kontrol etmeli. */
+const NUMUNELER = [
+  /* ---------- YER ALTI ---------- */
+  { id: 'mermer', birim: 'yeralti', ad: 'Mermer', em: '🏛️', bilimsel: 'Kalsit',
+    beklenen: { sertlik: ['Para çizer'], cizgi: ['Beyaz'], sirke: ['Kabarcık var'], yogunluk: { deger: 2.7, tolerans: 0.3 } },
+    kartlar: {
+      memleket: 'Afyonkarahisar başta olmak üzere Muğla, Balıkesir ve Denizli.',
+      dunya: 'Dünya doğal taş rezervinin yaklaşık %40\'ı Türkiye\'de. Ülkemizde 650 çeşit renk ve desende mermer var.',
+      hamdan: 'Blok mermer az kazandırır, kesilip cilalanınca değeri katlanır. 2020\'de Çin\'in ithal ettiği blok mermerin yarısından fazlası Türkiye\'dendi.',
+      hayat: 'Mutfak tezgâhları, merdivenler, banyolar, anıtlar.' },
+    harita: { baslik: 'En çok mermer sattığımız ülkeler', merkez: 'Afyonkarahisar', noktalar: ['ABD', 'Çin', 'Suudi Arabistan'] },
+    konusma: 'Ben mermerim. Milyonlarca yıl önce kireçtaşıydım, ısı ve basınç beni sertleştirdi. Dünyanın doğal taş rezervinin yaklaşık yüzde kırkı Türkiye\'de!',
+    sorular: [
+      { t: 'bilim', s: 'Sirke seni neden köpürttü?', c: 'Ben kalsitten yapıldım. Sirkedeki asit kalsitle tepkimeye girer ve karbondioksit gazı çıkar. Gördüğün kabarcıklar o gaz.' },
+      { t: 'yerli', s: 'Seni blok olarak mı satmalıyız, işleyip mi?', c: 'İşleyip! Blok mermeri alan ülke onu kesip cilalayınca çok daha pahalıya satıyor. Biz işlersek o kazanç ve iş bizde kalır.' },
+      { t: 'ilginc', s: 'Kaç çeşit mermer var?', c: 'Türkiye\'de 650 çeşit renk ve desende mermer bulunuyor. En ünlülerinden biri Afyon mermeri.' },
+    ] },
+  { id: 'kolemanit', birim: 'yeralti', ad: 'Bor (Kolemanit)', em: '💎', bilimsel: 'Kolemanit, bir bor minerali',
+    beklenen: { sertlik: ['Para çizemez'], cizgi: ['Beyaz'], sirke: ['Kabarcık yok'], yogunluk: null },
+    kartlar: {
+      memleket: 'Kütahya (Emet) ve Balıkesir (Bigadiç). Öbür bor yatakları Eskişehir (Kırka) ve Bursa\'da (Kestelek).',
+      dunya: 'Dünya bor rezervinin yaklaşık %73\'ü Türkiye\'de. Türkiye bor üretiminde ve ihracatında dünya lideri.',
+      hamdan: 'Eti Maden boru borik asit gibi rafine ürünlere çeviriyor. Bandırma\'da en sert üçüncü madde olan bor karbür üretiliyor.',
+      hayat: 'Isıya dayanıklı cam, cam elyafı, deterjan, gübre, seramik.' },
+    harita: { baslik: 'En çok bor sattığımız ülkeler', merkez: 'Emet · Bigadiç', noktalar: ['Çin', 'ABD', 'Hindistan', 'Hollanda', 'Rusya'] },
+    konusma: 'Ben kolemanitim, bir bor mineraliyim. Dünyadaki bor rezervinin yaklaşık yüzde yetmiş üçü Türkiye\'de!',
+    sorular: [
+      { t: 'bilim', s: 'Para seni neden çizemedi?', c: 'Sertliğim 4 ile 4,5 arasında. Bakır paradan sertim, ama camdan yumuşağım.' },
+      { t: 'yerli', s: 'Seni neden ham satmıyoruz?', c: 'Rafine edilince değerim artıyor. Bor karbüre dönüşüp savunma sanayisinde kullanılırsam, ham hâlimin kat kat üzerinde değer kazanırım.' },
+      { t: 'ilginc', s: 'En çok nerede kullanılıyorsun?', c: 'Dünyada kullanılan borun neredeyse yarısı cam yapımına gidiyor. Evindeki ısıya dayanıklı cam kaplarda ben varım.' },
+    ] },
+  { id: 'luletasi', birim: 'yeralti', ad: 'Lületaşı', em: '🤍', bilimsel: 'Sepiyolit',
+    beklenen: { sertlik: ['Tırnak çizer'], cizgi: ['Beyaz'], sirke: ['Kabarcık yok'], yogunluk: null },
+    kartlar: {
+      memleket: 'Eskişehir. En zengin yataklar Mihalıççık çevresinde.',
+      dunya: 'Dünyanın en kaliteli lületaşı Eskişehir\'de çıkar. "Eskişehir Lületaşı" coğrafi işaretle tescilli.',
+      hamdan: '1972\'den beri ham lületaşı satmak yasak. Yurt dışına yalnızca ustaların işlediği ürünler gidiyor, kazanç ve iş Eskişehir\'de kalıyor.',
+      hayat: 'El yapımı süs eşyaları, takılar, biblolar.' },
+    harita: { baslik: 'İşlenmiş lületaşının gittiği ülkeler', merkez: 'Eskişehir', noktalar: ['Çin', 'İngiltere', 'Hollanda', 'Danimarka', 'Almanya'] },
+    konusma: 'Ben lületaşıyım, Eskişehir\'in beyaz altını. Beni ham satmak yasak: dünyaya ancak ustaların elinden sanat eseri olarak çıkabilirim.',
+    sorular: [
+      { t: 'bilim', s: 'Tırnak seni nasıl çizebildi?', c: 'Çok yumuşağım, sertliğim 2 civarında. Ustalar beni bu yüzden kolayca oyabilir.' },
+      { t: 'yerli', s: 'Seni ham satmak neden yasak?', c: 'Yaklaşık üç yüz yıl boyunca ham lületaşı Viyana\'ya gitti, orada işlenip pahalıya satıldı. 1972\'den beri yalnızca işlenmiş lületaşı satılıyor, emeğin değeri bizde kalıyor.' },
+      { t: 'ilginc', s: 'Sana neden "deniz köpüğü" diyorlar?', c: 'Bazı dillerde adım deniz köpüğü anlamına gelir. Beyazlığım ve hafifliğim yüzünden.' },
+    ] },
+  { id: 'kromit', birim: 'yeralti', ad: 'Krom (Kromit)', em: '⚫', bilimsel: 'Kromit, kromun cevheri',
+    beklenen: { sertlik: ['Camı çizer', 'Para çizemez'], cizgi: ['Kahverengi'], sirke: ['Kabarcık yok'], yogunluk: { deger: 4.5, tolerans: 0.4 } },
+    kartlar: {
+      memleket: 'Elazığ (Alacakaya–Guleman), Muğla ve başka iller.',
+      dunya: 'Türkiye 2017\'de krom cevheri üretiminde dünyada 4. sıradaydı. Rezervimiz az ama cevherimiz kaliteli.',
+      hamdan: 'Kromun önemli kısmı ham cevher olarak satılıyor. Elazığ\'da cevher ferrokroma, ferrokrom da paslanmaz çeliğe dönüşüyor. Her adım değeri artırıyor.',
+      hayat: 'Paslanmaz çelik tencere, çatal bıçak, lavabo.' },
+    harita: { baslik: 'Cevherden çeliğe', merkez: 'Elazığ', noktalar: ['Krom cevheri', 'Ferrokrom', 'Paslanmaz çelik'] },
+    konusma: 'Ben kromitim. Paslanmaz çeliğin içindeki krom benden gelir. Beni ham satmak yerine çeliğe çevirmek ülkeye çok daha fazla kazandırır.',
+    sorular: [
+      { t: 'bilim', s: 'Neden kahverengi çizgi bıraktın?', c: 'Çizgi rengi mineralin toz rengidir. Dışım siyah görünse de tozum koyu kahverengidir.' },
+      { t: 'yerli', s: 'Seni ham satınca ne kaybediyoruz?', c: 'Beni ferrokroma çevirip satan ülke hem daha çok kazanıyor hem daha çok insana iş veriyor. Ham satarsak bu kazanç başka ülkede kalır.' },
+      { t: 'ilginc', s: 'Krom tarihte önemli miydi?', c: 'Çok! İkinci Dünya Savaşı sırasında Türk kromu o kadar değerliydi ki büyük devletler onun için Türkiye\'ye baskı yaptı.' },
+    ] },
+
+  /* ---------- TOPRAK ---------- */
+  { id: 'findik', birim: 'toprak', ad: 'Fındık', em: '🌰', bilimsel: 'Corylus avellana',
+    beklenen: { mikroskop: ['İnce zar'], buyutec: ['Düz ve parlak', 'Pürüzlü'], koku: ['Kuruyemiş'], dokunma: ['Sert kabuk'] },
+    kartlar: {
+      memleket: 'Ordu, Giresun ve Karadeniz kıyıları. Üretimin yaklaşık %98\'i Karadeniz\'de.',
+      dunya: 'Dünya fındık üretiminin yıllara göre yaklaşık %65-70\'i Türkiye\'den. 2025\'te 122 ülkeye fındık satıldı.',
+      hamdan: 'Fındığımızın yaklaşık %80\'i yurt dışına gidiyor, çoğu oradaki çikolata ve krema fabrikalarında işleniyor. Kendi markamızla satarsak kazanç bizde kalır.',
+      hayat: 'Fındık kreması, çikolata, gofret, pasta.' },
+    harita: { baslik: 'En çok fındık sattığımız ülkeler', merkez: 'Ordu · Giresun', noktalar: ['Almanya', 'İtalya', 'Fransa'] },
+    konusma: 'Ben fındığım! Dünyadaki fındığın üçte ikisine yakını Karadeniz\'den çıkar. Ordu benim memleketim.',
+    sorular: [
+      { t: 'bilim', s: 'Mikroskopta gördüğüm zar ne?', c: 'Kabuğumun içinde beni saran ince, kahverengi bir zar var. Mikroskopta onun dokusunu gördün.' },
+      { t: 'yerli', s: 'Ham fındık yerine neden krema satmalıyız?', c: 'Bir kavanoz kremada fındık az, emek ve marka çok. Beni işleyip kendi markamızla satarsak aynı fındık çok daha fazla kazandırır.' },
+      { t: 'ilginc', s: 'Ne zaman toplanırsın?', c: 'Yaz sonunda, çoğunlukla ağustos ayında. Karadeniz\'in dik yamaçlarında çoğu zaman elle toplanırım.' },
+    ] },
+  { id: 'incir', birim: 'toprak', ad: 'Kuru İncir', em: '🟤', bilimsel: 'Ficus carica',
+    beklenen: { mikroskop: ['Hücreli doku'], buyutec: ['Pürüzlü'], koku: ['Meyvemsi'], dokunma: ['Yumuşak ve yapışkan'] },
+    kartlar: {
+      memleket: 'Aydın (Germencik, Nazilli, İncirliova) ve İzmir.',
+      dunya: 'Türkiye kuru incir üretiminde ve ihracatında dünya lideri. Dünya kuru incirinin yaklaşık yarısı bizden.',
+      hamdan: 'Aydın Kuru İnciri coğrafi işaretli, 2017\'de AB\'de de tescillendi. Marka olan ürün taklitlerden ayrılır ve daha iyi fiyata satılır.',
+      hayat: 'Kahvaltı, tatlılar, müsli ve meyve barları.' },
+    harita: { baslik: 'En çok kuru incir sattığımız ülkeler', merkez: 'Aydın', noktalar: ['ABD', 'Fransa', 'Almanya'] },
+    konusma: 'Ben kuru incirim. Dünyadaki kuru incirin yaklaşık yarısı Türkiye\'den, en çok da Aydın\'dan çıkar.',
+    sorular: [
+      { t: 'bilim', s: 'İçindeki taneler ne?', c: 'Onlar benim tohumlarım. Dokunurken hissettiğin taneli yapı onlardan geliyor.' },
+      { t: 'yerli', s: 'Coğrafi işaret ne işe yarar?', c: 'Bu etiket benim gerçekten Aydın\'da yetiştiğimi garanti eder. Taklitlerden ayrılırım, alıcı bana güvenir ve daha iyi fiyat öder.' },
+      { t: 'ilginc', s: 'Seni en çok kim yiyor?', c: 'Ürettiğimiz kuru incirin büyük kısmı yurt dışına gidiyor. En büyük alıcı ABD.' },
+    ] },
+  { id: 'ipek', birim: 'toprak', ad: 'İpek', em: '🧵', bilimsel: 'İpek böceği lifi',
+    beklenen: { mikroskop: ['Lifler'], buyutec: ['Düz ve parlak'], koku: ['Kokusuz'], dokunma: ['Kaygan'] },
+    kartlar: {
+      memleket: 'Bursa (ipek böceği yumurtası ve damızlık koza). Koza üretiminin büyük kısmı Diyarbakır\'da.',
+      dunya: 'Türkiye kendi ipek böceği yumurtasını üreten sayılı ülkelerden; Bursa\'da 1963\'ten beri. 2025\'te 118 ton yaş koza üretildi.',
+      hamdan: 'Koza → ham ipek → iplik → kumaş. Türkiye\'de iki ipek çekim fabrikası var ama ürettiğimiz koza ikisini çalıştırmaya yetmiyor.',
+      hayat: 'Eşarp, kravat, el dokuması ipek halı.' },
+    harita: { baslik: 'Kozadan kumaşa', merkez: 'İpek böceği', noktalar: ['Koza', 'Ham ipek', 'İplik', 'Kumaş'] },
+    konusma: 'Ben ipeğim. İpek böceğinin kozasından çekilen tek bir iplikle doğarım. Anadolu\'da bin beş yüz yıldır üretiliyorum.',
+    sorular: [
+      { t: 'bilim', s: 'Neden parlıyorsun?', c: 'Liflerim düz ve pürüzsüz. Işığı ayna gibi yansıtırlar.' },
+      { t: 'yerli', s: 'Fabrika var, neden ipek az?', c: 'İpek böceği yalnızca dut yaprağı yer. Dut bahçesi ve koza yetiştiren aile azalınca fabrikalar boş kalıyor. Bu yüzden köylülere ücretsiz dut fidanı dağıtılıyor.' },
+      { t: 'ilginc', s: 'İpek Yolu\'nun seninle ilgisi ne?', c: 'O eski ticaret yolu adını benden alır. Bursa bu yolun Anadolu\'daki önemli duraklarından biriydi.' },
+    ] },
+  { id: 'tiftik', birim: 'toprak', ad: 'Tiftik', em: '🐐', bilimsel: 'Ankara keçisi yünü',
+    beklenen: { mikroskop: ['Lifler'], buyutec: ['Tüylü'], koku: ['Kokusuz'], dokunma: ['Yünlü'] },
+    kartlar: {
+      memleket: 'Ankara ve çevresi. Ankara keçisinin anavatanı burası.',
+      dunya: 'Bugün tiftik üretiminde Güney Afrika birinci. 2021\'de Türkiye\'de 468 ton tiftik üretildi.',
+      hamdan: '1839\'dan sonra işlenmiş tiftik yerine ham tiftik satmaya başladık, keçiler de başka ülkelere götürüldü. Değerli bir ürünü kaybetmenin hikâyesi.',
+      hayat: 'Kazak, atkı, battaniye.' },
+    harita: { baslik: 'Ankara keçisinin dünyaya yolculuğu', merkez: 'Ankara', noktalar: ['Avustralya 1833', 'Güney Afrika 1838', 'ABD 1849'] },
+    konusma: 'Ben tiftiğim, Ankara keçisinin yünüyüm. Bir zamanlar dünyada rakibim yoktu; bugün birinciliği Güney Afrika\'ya kaptırdık.',
+    sorular: [
+      { t: 'bilim', s: 'Liflerinde ne gördüm?', c: 'Liflerimin yüzeyinde ince pullar var. Bu pullar yünlü liflerin özelliğidir.' },
+      { t: 'yerli', s: 'Birinciliği nasıl kaybettik?', c: '1830\'larda birkaç Ankara keçisi Güney Afrika\'ya götürüldü. Orada iyi bakıldılar ve çoğaldılar. Kendi değerimize sahip çıkmazsak başkaları çıkar.' },
+      { t: 'ilginc', s: 'Ankara kedisiyle akraba mısın?', c: 'Hayır! İkimiz de adımızı Ankara\'dan alıyoruz, o kadar.' },
+    ] },
+  { id: 'gul', birim: 'toprak', ad: 'Yağ Gülü', em: '🌹', bilimsel: 'Rosa damascena',
+    beklenen: { mikroskop: ['Hücreli doku', 'İnce zar'], buyutec: ['Pürüzlü', 'Düz ve parlak'], koku: ['Çiçeksi'], dokunma: ['Kuru ve hafif'] },
+    kartlar: {
+      memleket: 'Isparta ve çevresi (Burdur, Afyon, Denizli).',
+      dunya: 'Dünya gül yağı üretiminin yaklaşık %65\'i Isparta\'dan. Türkiye ve Bulgaristan dünyanın iki büyük yağ gülü üreticisi.',
+      hamdan: '3-4 ton gül yaprağından yalnızca 1 kg gül yağı çıkıyor. 1 kg gül yağı yaklaşık 12 bin avroya alıcı buluyor.',
+      hayat: 'Parfüm, krem, gül suyu.' },
+    harita: { baslik: 'Gül yağının gittiği ülkeler', merkez: 'Isparta', noktalar: ['Fransa', 'İngiltere', 'ABD', 'Hindistan', 'Japonya'] },
+    konusma: 'Ben Isparta\'nın yağ gülüyüm. Dünyadaki gül yağının yaklaşık üçte ikisi Isparta\'dan çıkar ve parfümlere girer.',
+    sorular: [
+      { t: 'bilim', s: 'Mikroskopta ne gördüm?', c: 'Taç yaprağımın hücrelerini. Rengim ve kokum bu hücrelerde saklı.' },
+      { t: 'yerli', s: 'Gül yağı neden bu kadar pahalı?', c: 'Bir kilo gül yağı için 3-4 ton gül yaprağını sabah erkenden elle toplamak gerekiyor. Emek ve zaman çok, yağ az.' },
+      { t: 'ilginc', s: 'Neden sabah erken toplanıyorsun?', c: 'Güneş yükseldikçe kokum azalır. Bu yüzden çiçeklerim sabah erken toplanır.' },
+    ] },
+
+  /* ---------- DENİZ ---------- */
+  { id: 'karadeniz', birim: 'deniz', ad: 'Karadeniz', em: '🌊', bilimsel: 'Az tuzlu deniz',
+    beklenen: { tuzluluk: { min: 10, max: 20 } },
+    kartlar: {
+      memleket: 'Zonguldak Filyos açıklarındaki Sakarya Gaz Sahası. Gaz 170 km\'lik boru hattıyla karaya geliyor.',
+      dunya: '2020\'de keşfedildi. Toplam rezerv 785 milyar m³. Günde 9,5 milyon m³ gazla yaklaşık 4 milyon evin ihtiyacı karşılanıyor.',
+      hamdan: 'Mayıs 2026\'da Türkiye\'nin ürettiği doğal gazın %92\'si Sakarya\'dan geldi. Yeni platformla üretimin günde 20 milyon m³\'e çıkarılması hedefleniyor.',
+      hayat: 'Evlerimizi ısıtan, yemeğimizi pişiren doğal gaz.' },
+    konusma: 'Ben Karadeniz\'im. Nehirler bana bol tatlı su getirir, bu yüzden az tuzluyum. Derinliklerimdeki gaz milyonlarca evi ısıtıyor.',
+    sorular: [
+      { t: 'bilim', s: 'Neden az tuzlusun?', c: 'Tuna gibi büyük nehirler bana tatlı su taşır. Bu yüzden tuzluluğum okyanuslardan düşüktür.' },
+      { t: 'yerli', s: 'Kendi gazımızı çıkarmak neden önemli?', c: 'Gazı dışarıdan alınca her yıl çok para ödüyoruz. Kendi gazımızı çıkarınca o para ülkede kalıyor ve enerjide başkasına daha az bağlı oluyoruz.' },
+      { t: 'ilginc', s: 'Gazı kim buldu?', c: 'Türkiye\'nin kendi sondaj gemisi Fatih, 2020\'de Tuna-1 kuyusunda buldu.' },
+    ] },
+  { id: 'marmara', birim: 'deniz', ad: 'Marmara', em: '⚓', bilimsel: 'İki tabakalı iç deniz',
+    beklenen: { tuzluluk: { min: 20, max: 31 } },
+    kartlar: {
+      memleket: 'İstanbul Tuzla tersaneleri.',
+      dunya: 'Türkiye 2025\'te mega yat siparişlerinde İtalya\'nın ardından dünyada 2. sıraya yükseldi.',
+      hamdan: 'Tuzla 40-70 metrelik mega yatlarda uzmanlaştı. Çelik, motor ve tasarım bir araya gelince ortaya ham maddesinden kat kat değerli bir ürün çıkıyor.',
+      hayat: 'Boğaz\'daki vapurlar, balıkçı tekneleri, yatlar.' },
+    konusma: 'Ben Marmara\'yım. Bir yanımda az tuzlu Karadeniz, öbür yanımda tuzlu Akdeniz var. Kıyılarımda dünyanın en iyi yatlarından bazıları yapılıyor.',
+    sorular: [
+      { t: 'bilim', s: 'Neden Karadeniz\'den tuzlusun?', c: 'Boğazlardan hem Karadeniz\'in az tuzlu suyu hem Akdeniz\'in tuzlu suyu bana karışır. Derinlerim yüzeyimden daha tuzludur.' },
+      { t: 'yerli', s: 'Gemi yapmak neden önemli?', c: 'Bir gemi binlerce parçadan oluşur. Gemiyi kendimiz yapınca mühendisten kaynakçıya kadar binlerce kişiye iş çıkar.' },
+      { t: 'ilginc', s: 'Oruç Reis seni de inceledi mi?', c: 'Evet! Oruç Reis benim tabanımı da karış karış inceledi.' },
+    ] },
+  { id: 'akdeniz', birim: 'deniz', ad: 'Akdeniz', em: '🐟', bilimsel: 'Çok tuzlu deniz',
+    beklenen: { tuzluluk: { min: 31, max: 45 } },
+    kartlar: {
+      memleket: 'Ege ve Akdeniz kıyılarındaki balık çiftlikleri.',
+      dunya: 'Türkiye levrek ve çipura üretiminde dünya birincisi. 2025\'te su ürünleri ihracatı yaklaşık 2,3 milyar dolara ulaştı.',
+      hamdan: 'Su ürünleri ihracatında ilk sırada levrek var. Bütün balık yerine fileto satmak daha çok kazandırıyor; taze fileto levrek ihracatı hızla artıyor.',
+      hayat: 'Sofradaki levrek ve çipura.' },
+    konusma: 'Ben Akdeniz\'im. Güneş suyumu buharlaştırır, bu yüzden çok tuzluyum. Kıyılarımda yetişen levrek ve çipura dünyaya gidiyor.',
+    sorular: [
+      { t: 'bilim', s: 'Neden bu kadar tuzlusun?', c: 'Güneş suyumu hızla buharlaştırır, tuz geride kalır. Bana gelen tatlı su da azdır.' },
+      { t: 'yerli', s: 'Balığı fileto yapıp satmak neden daha iyi?', c: 'Temizlenmiş, kılçığı ayıklanmış fileto daha pahalı satılır. İşçilik burada yapılınca kazanç ve iş de burada kalır.' },
+      { t: 'ilginc', s: 'Oruç Reis nedir?', c: 'Deniz tabanının altını ses dalgalarıyla inceleyen araştırma gemimiz. İnşasına 2012\'de tamamen yerli imkânlarla başlandı.' },
+    ] },
+];
+
+// Komiser olunca açılan gizli dosya
+const FINAL = {
+  baslik: 'Mavi Vatan: Oruç Reis',
+  em: '🚢',
+  metin: 'Tebrikler Komiser! Üç birimdeki ipuçları seni son dosyaya getirdi. Oruç Reis, Türkiye\'nin ilk yerli ve milli sismik araştırma gemisi. İnşasına 2012\'de başlandı, 2017\'de göreve çıktı ve yerlilik oranı yüzde doksanı aşıyor. Karadeniz\'den Akdeniz\'e, hatta Somali açıklarına kadar denizlerin altındaki sırları arıyor.',
+};
+
+/* =====================================================================
+   3) ALTYAPI: kayıt, ses, yardımcılar
+   Tek tablet olduğu için her şey bu cihazda saklanır (internet gerekmez).
+   ===================================================================== */
+const Depo = (() => {
+  const ANAHTAR = 'numunex_v1';
+  let bellek = { oyuncular: {}, sonVakalar: [] };
+  const anahtar = ad => ad.trim().toLocaleLowerCase('tr');
+  function oku() {
+    try { const s = localStorage.getItem(ANAHTAR); if (s) bellek = JSON.parse(s); } catch (e) {}
+    return bellek;
+  }
+  function yaz(v) { bellek = v; try { localStorage.setItem(ANAHTAR, JSON.stringify(v)); } catch (e) {} }
+  return {
+    oyuncu: ad => oku().oyuncular[anahtar(ad)] || null,
+    vakaKaydet({ ad, birim, numuneId, puan }) {
+      const d = oku();
+      const k = anahtar(ad);
+      const o = d.oyuncular[k] || { ad: ad.trim(), puan: 0, birimler: {}, vakalar: [] };
+      const onceKomiser = rutbe(o) === 'Komiser';
+      o.puan += puan;
+      o.birimler[birim] = numuneId;
+      o.vakalar.push({ birim, numuneId, puan, zaman: Date.now() });
+      d.oyuncular[k] = o;
+      d.sonVakalar.unshift({ ad: o.ad, numuneId, zaman: Date.now() });
+      d.sonVakalar = d.sonVakalar.slice(0, 10);
+      yaz(d);
+      return { oyuncu: o, komiserOldu: !onceKomiser && rutbe(o) === 'Komiser' };
+    },
+    sirala: () => Object.values(oku().oyuncular).sort((a, b) => b.puan - a.puan),
+    sifirla: () => yaz({ oyuncular: {}, sonVakalar: [] }),
+  };
+})();
+
+const Ayar = {
+  oku(k, v) { try { const s = localStorage.getItem('numunex_' + k); return s === null ? v : JSON.parse(s); } catch (e) { return v; } },
+  yaz(k, v) { try { localStorage.setItem('numunex_' + k, JSON.stringify(v)); } catch (e) {} },
+};
+
+function rutbe(o) {
+  const n = o ? Object.keys(o.birimler || {}).length : 0;
+  return n >= 3 ? 'Komiser' : n >= 1 ? 'Dedektif' : 'Çaylak';
+}
+const numune = id => NUMUNELER.find(n => n.id === id);
+const KART_BASLIK = {
+  genel: ['📍 Memleketi', '🌍 Dünyadaki yerimiz', '🏭 Hamdan ürüne', '🛒 Hayatımızda'],
+  deniz: ['📍 Nerede?', '🌍 Rakamlarla', '⚓ Denizden ekonomiye', '🛒 Hayatımızda'],
+};
+const SORU_IKON = { bilim: '🔬', yerli: '🏭', ilginc: '💡' };
+const kac = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sayiOku = s => { const v = parseFloat(String(s).replace(',', '.')); return Number.isFinite(v) ? v : null; };
+const sayiYaz = (v, h = 2) => v.toFixed(h).replace('.', ',');
+const rastgele = a => a[Math.floor(Math.random() * a.length)];
+
+function rastgeleAd() {
+  for (let i = 0; i < 30; i++) {
+    const ad = `${rastgele(AD_SIFAT)} ${rastgele(AD_HAYVAN)}`;
+    if (!Depo.oyuncu(ad)) return ad;
+  }
+  return `${rastgele(AD_SIFAT)} ${rastgele(AD_HAYVAN)} ${Math.floor(Math.random() * 90 + 10)}`;
+}
+
+/* Kimlik tespiti: girilen sonuçlara uyan numuneleri bulur.
+   Tam bir numune uyarsa kimlik budur; hiç uymaz ya da birden çok uyarsa "Gözlemi tekrarla". */
+function uyuyorMu(n, sonuc) {
+  for (const t of TESTLER[n.birim]) {
+    if (t.puansiz) continue;
+    const v = sonuc[t.id];
+    if (v === undefined || v === null) continue;      // test yapılmadı (kısa mod / suya konmadı)
+    const b = n.beklenen[t.id];
+    if (t.tip === 'secim') { if (b && !b.includes(v)) return false; }
+    else if (t.tip === 'yogunluk') { if (!b || Math.abs(v - b.deger) > b.tolerans) return false; }
+    else if (t.tip === 'sayi') { if (!b || v < b.min || v >= b.max) return false; }
+  }
+  return true;
+}
+const kimlikBul = (birim, sonuc) => NUMUNELER.filter(n => n.birim === birim && uyuyorMu(n, sonuc));
+
+/* Ses: öğrenci ses kayıtları gelene kadar tarayıcının Türkçe sesi konuşur.
+   Kayıt hazır olunca numuneye ya da soruya  ses: 'sesler/mermer.mp3'  eklemek yeterli. */
+const Ses = (() => {
+  let calan = null;
+  const acik = () => Ayar.oku('ses', true);
+  function sus() { try { speechSynthesis.cancel(); } catch (e) {} if (calan) { calan.pause(); calan = null; } }
+  function konus(metin, dosya) {
+    sus();
+    if (!acik()) return;
+    if (dosya) { calan = new Audio(dosya); calan.play().catch(() => {}); return; }
+    if (!('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance(metin);
+    u.lang = 'tr-TR';
+    const tr = speechSynthesis.getVoices().find(v => (v.lang || '').toLowerCase().startsWith('tr'));
+    if (tr) u.voice = tr;
+    speechSynthesis.speak(u);
+  }
+  try { speechSynthesis.getVoices(); } catch (e) {}
+  return { konus, sus };
+})();
+
+/* =====================================================================
+   4) TABLET
+   Akış: bekleme → birim → ad → hikaye → test(ler) → tahmin → analiz
+         → (tekrar) → dosya → (final) → puan → bekleme
+   ===================================================================== */
+function Tablet(root) {
+  const kok = document.createElement('div');
+  kok.className = 'tablet';
+  root.appendChild(kok);
+
+  let d, bosZaman = Date.now(), zamanlayicilar = [];
+  const zamanla = (f, ms) => { const t = setTimeout(f, ms); zamanlayicilar.push(t); return t; };
+  const zamanTemizle = () => { zamanlayicilar.forEach(clearTimeout); zamanlayicilar = []; };
+
+  function yeniVaka() {
+    zamanTemizle(); Ses.sus();
+    d = { adim: 'bekleme', birim: null, ad: '', sonuc: {}, i: 0, tahmin: null, batar: null, yog: null, bilgi: null, gecis: false, sonucTaslak: undefined };
+  }
+  yeniVaka();
+
+  const kisaMod = () => Ayar.oku('kisa', false);
+  const testler = () => TESTLER[d.birim].filter(t => !(kisaMod() && t.kisaModdaAtla));
+  const tahminVar = () => d.birim !== 'deniz';    // Deniz'de tahmin ölçümden önce yapılır
+  function git(adim) { d.adim = adim; ciz(); }
+
+  /* ---------- çizim ---------- */
+  function ust() {
+    const B = d.birim ? BIRIMLER[d.birim] : null;
+    kok.style.setProperty('--b', B ? B.renk : 'var(--vurgu)');
+    const sol = B ? `${B.ikon}</span><div class="birim">${B.ad} Birimi<small>${AYARLAR.sergiAdi} · Deney defteri</small></div>`
+                  : `🔍</span><div class="birim">${AYARLAR.sergiAdi}<small>${AYARLAR.altBaslik}</small></div>`;
+    return `<div class="t-ust" data-uzun><span style="font-size:28px">${sol}
+      <div class="sag">${d.ad ? '🕵️ ' + kac(d.ad) : ''}${kisaMod() ? '<br><small>Kısa mod</small>' : ''}</div></div>`;
+  }
+
+  function miniSkor(benAd, adet = 5) {
+    const liste = Depo.sirala();
+    if (!liste.length) return '';
+    let goster = liste.slice(0, adet).map((o, i) => [o, i]);
+    const benIdx = benAd ? liste.findIndex(o => o.ad.toLocaleLowerCase('tr') === benAd.trim().toLocaleLowerCase('tr')) : -1;
+    if (benIdx >= adet) goster.push([liste[benIdx], benIdx]);
+    return `<div class="mini-skor">${goster.map(([o, i]) => `<div class="satir ${i === benIdx ? 'ben' : ''}">
+      <span class="sira">${i + 1}</span><b>${kac(o.ad)}</b><span><span class="rutbe">${rutbe(o)}</span></span><span class="p">${o.puan}</span></div>`).join('')}</div>`;
+  }
+
+  function ciz() {
+    let g = '';
+    switch (d.adim) {
+      case 'bekleme':
+        kok.innerHTML = ust() + `<div class="bekleme" data-e="dokun">
+          <div class="lup">🔍</div><h1>Numune <span>X</span></h1><p class="alt">${AYARLAR.altBaslik}</p>
+          <div class="cagri">Bir vaka kartı çek, ekrana dokun</div>
+          ${miniSkor()}</div>`;
+        return bagla();
+
+      case 'birim':
+        g = `<h2 class="t-baslik">Vaka kartındaki birim hangisi?</h2>
+          <p class="t-aciklama">Kartın üstündeki simgeye bak ve aynısına dokun.</p>
+          <div class="birimler">${Object.entries(BIRIMLER).map(([k, b]) => `
+            <button class="birim-kart" style="--c:${b.renk}" data-birim="${k}"><span class="em">${b.ikon}</span><b>${b.ad}</b><span>${b.kisa}</span></button>`).join('')}</div>
+          <div class="alt-sira"><button class="ikincil" data-e="iptal">Vazgeç</button></div>`;
+        break;
+
+      case 'ad': {
+        const o = d.ad.trim().length >= 2 ? Depo.oyuncu(d.ad) : null;
+        g = `<h2 class="t-baslik">Dedektif adın ne?</h2>
+          <p class="t-aciklama">Bir takma ad yaz ya da zarı at. Gerçek ismini yazma. Grupla geldiyseniz tek bir takım adı yeter.</p>
+          <div class="ad-sira"><input class="ad-girdi" maxlength="18" autocomplete="off" autocapitalize="words" placeholder="örn. Keskin Göz" value="${kac(d.ad)}">
+          <button class="zar" data-e="zar">🎲 Bana ad ver</button></div>
+          <div class="uyari">${o ? donusMesaji(o) : ''}</div>
+          <div class="alt-sira"><button class="ikincil" data-e="geri">← Geri</button>
+          <button class="buyuk" data-e="adTamam" ${d.ad.trim().length < 2 ? 'disabled' : ''}>Devam</button></div>`;
+        break;
+      }
+
+      case 'hikaye': {
+        const B = BIRIMLER[d.birim];
+        g = `<div class="hikaye"><div class="em">${B.ikon}</div>
+          <p>Dedektif <b>${kac(d.ad)}</b>, ${B.hikaye}</p>
+          <div class="zaman-cubugu"><i style="animation-duration:${AYARLAR.hikayeSn}s"></i></div>
+          <button class="buyuk" data-e="testBasla">Hadi başlayalım</button></div>`;
+        break;
+      }
+
+      case 'test': {
+        const t = testler()[d.i];
+        g = ilerleme() + `<h2 class="t-baslik">${d.i + 1}. ${t.ad}</h2><p class="t-aciklama">${t.nasil}</p>`;
+        if (t.tip === 'secim') {
+          g += `<p class="soru">${t.soru}</p>
+            <div class="secenekler genis">${t.secenekler.map(s => `<button class="sec ${d.sonuc[t.id] === s ? 'secili' : ''}" data-sec="${kac(s)}">${kac(s)}</button>`).join('')}</div>`;
+        } else if (t.tip === 'sayi') {
+          const v = d.sonucTaslak ?? d.sonuc[t.id];
+          g += `<div class="olcum"><label>${t.soru} (${t.birim})<input inputmode="decimal" data-sayi value="${v ?? ''}" placeholder="0"></label></div>
+            <div class="uyari" data-uyari></div>`;
+        } else if (t.tip === 'yogunluk') {
+          g += yogunlukCiz();
+        }
+        g += `<div class="alt-sira"><button class="ikincil" data-e="geri">← Geri</button>
+          ${t.tip !== 'secim' ? `<button class="buyuk" data-e="ileri" ${ileriHazir(t) ? '' : 'disabled'}>Kaydet</button>` : ''}</div>`;
+        break;
+      }
+
+      case 'tahmin': {
+        const adaylar = NUMUNELER.filter(n => n.birim === d.birim);
+        g = `<h2 class="t-baslik">Tahminin ne?</h2>
+          <p class="t-aciklama">İpuçlarını topladın. Laboratuvar sonuç vermeden önce sen tahmin et. Doğru tahmin +${PUAN.tahmin} puan.</p>
+          <div class="secenekler iki">${adaylar.map(n => `<button class="sec ${d.tahmin === n.id ? 'secili' : ''}" data-tahmin="${n.id}"><span class="em">${n.em}</span>${n.ad}</button>`).join('')}</div>
+          <div class="alt-sira"><button class="ikincil" data-e="geri">← Geri</button>
+          <button class="buyuk" data-e="analiz" ${d.tahmin ? '' : 'disabled'}>Laboratuvara gönder</button></div>`;
+        break;
+      }
+
+      case 'analiz':
+        g = `<div class="analiz"><div class="lup">🔍</div><h2 class="t-baslik">Laboratuvar karşılaştırıyor…</h2>
+          <p class="t-aciklama">Sonuçların, öğrencilerin referans ölçümleriyle eşleştiriliyor.</p></div>`;
+        break;
+
+      case 'tekrar': {
+        const cok = d.bilgi === 'cok';
+        g = `<div class="tekrar-kutu"><div class="em">🧐</div><h2 class="t-baslik">Gözlemi tekrarla</h2>
+          <p class="t-aciklama" style="margin:0 auto 22px">${cok ? 'Sonuçların birden fazla numuneye uyuyor. Bir testi daha dikkatli yapalım.'
+            : 'Sonuçlar birbiriyle çelişiyor. Hiçbir numune bu sonuçların hepsine uymuyor.'} Görevliden yardım iste ve testleri bir kez daha yap.</p></div>
+          <div class="kart">${testler().filter(t => !t.puansiz).map(t => `<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:18px">
+            <span style="color:var(--soluk)">${t.ad}</span><b>${degerYaz(t)}</b></div>`).join('')}</div>
+          <div class="alt-sira"><button class="buyuk" data-e="bastan">Testlere dön</button></div>`;
+        break;
+      }
+
+      case 'dosya': {
+        const n = numune(d.bilgi.numuneId);
+        const B = KART_BASLIK[n.birim] || KART_BASLIK.genel;
+        const kart = (i, anahtar) => `<div class="bilgi-kart"><b>${B[i]}</b><span>${kac(n.kartlar[anahtar])}</span></div>`;
+        g = `<div class="dosya"><div>
+            <div class="kimlik"><span class="damga">ÇÖZÜLDÜ</span><div class="em">${n.em}</div>
+              <div class="ad">${kac(n.ad)}</div><div style="color:var(--soluk)">${kac(n.bilimsel)}</div></div>
+            <div class="balon" data-balon><span class="s">🗣️ ${kac(n.ad)} konuşuyor:</span>${kac(n.konusma)}</div>
+            <div class="sorgu"><h3>Sorgu odası · Bir soru sor</h3>
+            <div class="secenekler">${n.sorular.map((q, k) => `<button class="sec" data-soru="${k}"><span class="em" style="font-size:22px">${SORU_IKON[q.t] || '❓'}</span>${kac(q.s)}</button>`).join('')}</div></div></div>
+          <div><div class="kartlar">${kart(0, 'memleket')}${kart(1, 'dunya')}${kart(2, 'hamdan')}${kart(3, 'hayat')}</div>
+            ${n.harita ? `<div class="harita"><div class="baslik">${kac(n.harita.baslik)}</div>${haritaSvg(n.harita)}</div>` : ''}</div></div>
+          <div class="alt-sira"><button class="buyuk" data-e="dosyaBitti">Puanımı göster →</button></div>`;
+        break;
+      }
+
+      case 'final':
+        g = `<div class="final"><span class="damga">ÇOK GİZLİ</span><div class="em">${FINAL.em}</div>
+          <h2>${kac(FINAL.baslik)}</h2><p data-yaz></p></div>
+          <div class="alt-sira"><button class="buyuk" data-e="finalBitti">Devam →</button></div>`;
+        break;
+
+      case 'puan': {
+        const s = d.bilgi;
+        const o = Depo.oyuncu(d.ad);
+        const sira = Depo.sirala().findIndex(x => x === o || x.ad === o.ad) + 1;
+        const kalan = Object.keys(BIRIMLER).filter(k => !o.birimler[k]);
+        g = `<div class="puan-ust"><div>
+            <h2 class="t-baslik">Tebrikler, ${kac(o.ad)}!</h2>
+            <p class="t-aciklama">Skor tablosunda <b style="color:var(--yazi)">${sira}. sıradasın.</b></p>
+            <div class="kart puanlar">${s.kalemler.map(k => `<div><span>${k[0]}</span><b>+${k[1]}</b></div>`).join('')}
+              <div class="top"><span>Toplam puanın</span><span>${o.puan}</span></div></div>
+            <div class="rozet" style="margin-top:18px"><div class="r">${rutbe(o) === 'Komiser' ? '🎖️' : '⭐'} ${rutbe(o)}</div>
+              <small>Görevliye göster: dedektif kartına <b>${rutbe(o)}</b> damgası vurulsun. Fındığını almayı unutma!</small></div>
+            ${kalan.length ? `<p class="t-aciklama" style="margin-top:16px">Komiser olmak için kalan birimler: <b style="color:var(--yazi)">${kalan.map(k => BIRIMLER[k].ikon + ' ' + BIRIMLER[k].ad).join(', ')}</b>. İstersen sonra aynı adla tekrar gel.</p>` : ''}
+          </div><div><h3 style="margin:0 0 8px">🏆 Skor tablosu</h3>${miniSkor(o.ad)}</div></div>
+          <div class="alt-sira"><button class="buyuk" data-e="bitir">Vakayı kapat</button></div>`;
+        break;
+      }
+    }
+    kok.innerHTML = ust() + `<div class="t-govde">${g}</div>`;
+    bagla();
+  }
+
+  function donusMesaji(o) {
+    const kalan = Object.keys(BIRIMLER).filter(k => !o.birimler[k]);
+    return `Tekrar hoş geldin! Rütben: <b>${rutbe(o)}</b> · ${o.puan} puan.` +
+      (kalan.length ? ` Komiserliğe kalan: ${kalan.map(k => BIRIMLER[k].ikon).join(' ')}` : '');
+  }
+  function ilerleme() {
+    const ts = testler();
+    return `<div class="ilerleme">${ts.map((t, j) => `<i class="${j < d.i ? 'tamam' : j === d.i ? 'simdi' : ''}"></i>`).join('')}</div>`;
+  }
+
+  /* ---------- ihracat animasyonu ---------- */
+  function haritaSvg(h) {
+    const W = 800, H = 440, cx = W / 2, cy = H / 2;
+    const ulkeler = h.noktalar || [];
+    const parca = ulkeler.map((u, i) => {
+      const a = (-90 + (i + 0.5) * 360 / ulkeler.length) * Math.PI / 180;
+      const x = cx + Math.cos(a) * 290, y = cy + Math.sin(a) * 150;
+      const w = u.length * 15 + 40;
+      const gec = 0.6 + i * 0.45;
+      const kx = (cx + x) / 2 + Math.sin(a) * 40, ky = (cy + y) / 2 - Math.cos(a) * 40;
+      return `<path class="ucus" d="M${cx},${cy} Q${kx},${ky} ${x},${y}" fill="none" stroke="#f2c94c" stroke-width="3" stroke-linecap="round" style="animation-delay:${gec}s"/>
+        <g class="ulke" style="animation-delay:${gec + 1}s"><rect x="${x - w / 2}" y="${y - 24}" width="${w}" height="48" rx="24" fill="#1d2c36" stroke="#f2c94c"/>
+        <text x="${x}" y="${y + 9}" text-anchor="middle" fill="#e9f1f4" font-size="26" font-weight="700">${kac(u)}</text></g>`;
+    }).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${kac(h.baslik)}">
+      <ellipse cx="${cx}" cy="${cy}" rx="320" ry="180" fill="none" stroke="#2a3d4a" stroke-dasharray="4 8"/>
+      ${parca}
+      <circle class="nabiz" cx="${cx}" cy="${cy}" r="18" fill="#ef6b5b" opacity=".5"/>
+      <circle cx="${cx}" cy="${cy}" r="10" fill="#ef6b5b"/>
+      <text x="${cx}" y="${cy + 46}" text-anchor="middle" fill="#e9f1f4" font-size="26" font-weight="800">${kac(h.merkez)}</text>
+    </svg>`;
+  }
+
+  /* ---------- yoğunluk: görevli sorusu → batar mı? → ölçüm ---------- */
+  function yogunlukCiz() {
+    const y = d.yog || (d.yog = { asama: 'sor', kutle: '', ilk: '', son: '' });
+    if (y.asama === 'sor') return `<p class="soru">Görevliye sor: Bu numune suya konur mu?</p>
+      <div class="secenekler iki"><button class="sec" data-yog="evet">Evet, ölçelim</button><button class="sec" data-yog="hayir">Hayır, atla</button></div>`;
+    if (y.asama === 'tahmin') return `<p class="soru">Önce tahmin et: Numune suda batar mı? (+${PUAN.batar} puan)</p>
+      <div class="secenekler iki"><button class="sec" data-batar="batar">⬇️ Batar</button><button class="sec" data-batar="yuzer">⬆️ Yüzer</button></div>`;
+    return `<div class="olcum">
+      <label>Kütle (g)<input inputmode="decimal" data-yg="kutle" value="${kac(y.kutle)}" placeholder="0,00"></label>
+      <label>İlk su seviyesi (ml)<input inputmode="decimal" data-yg="ilk" value="${kac(y.ilk)}" placeholder="0"></label>
+      <label>Numuneyle seviye (ml)<input inputmode="decimal" data-yg="son" value="${kac(y.son)}" placeholder="0"></label></div>
+      <div class="hesap" data-hesap>${hesapYaz()}</div>`;
+  }
+  function yogunlukHesap() {
+    const y = d.yog; if (!y) return null;
+    const m = sayiOku(y.kutle), a = sayiOku(y.ilk), b = sayiOku(y.son);
+    if (m === null || a === null || b === null) return null;
+    const v = b - a;
+    if (m <= 0 || v <= 0) return { hata: v <= 0 ? 'İkinci seviye ilkinden büyük olmalı.' : 'Kütle sıfırdan büyük olmalı.' };
+    return { m, v, rho: m / v };
+  }
+  function hesapYaz() {
+    const h = yogunlukHesap();
+    if (!h) return '<span style="color:var(--soluk)">Üç değeri gir, yoğunluğu ben hesaplayayım.</span>';
+    if (h.hata) return `<span style="color:var(--kotu)">${h.hata}</span>`;
+    return `Hacim = ${sayiYaz(h.v, 1)} cm³ · Yoğunluk = ${sayiYaz(h.m)} ÷ ${sayiYaz(h.v, 1)} = <b>${sayiYaz(h.rho)} g/cm³</b>`;
+  }
+  function ileriHazir(t) {
+    if (t.tip === 'sayi') { const v = sayiOku(d.sonucTaslak ?? d.sonuc[t.id] ?? ''); return v !== null && v >= t.min && v <= t.max; }
+    if (t.tip === 'yogunluk') { const h = yogunlukHesap(); return d.yog?.asama === 'olc' && h && !h.hata; }
+    return true;
+  }
+  function degerYaz(t) {
+    const v = d.sonuc[t.id];
+    if (v === undefined || v === null) return '—';
+    if (t.tip === 'yogunluk') return sayiYaz(v) + ' g/cm³';
+    if (t.tip === 'sayi') return '‰' + sayiYaz(v, 1);
+    return kac(v);
+  }
+
+  /* ---------- akış ---------- */
+  function ileri() {
+    d.sonucTaslak = undefined;
+    if (d.i < testler().length - 1) { d.i++; ciz(); return; }
+    if (tahminVar()) git('tahmin'); else analiz();
+  }
+
+  function analiz() {
+    git('analiz');
+    zamanla(() => {
+      const bulunan = kimlikBul(d.birim, d.sonuc);
+      if (bulunan.length !== 1) { d.bilgi = bulunan.length ? 'cok' : 'yok'; git('tekrar'); return; }
+      const n = bulunan[0];
+      const kalemler = [['Vaka çözüldü', PUAN.vaka]];
+      if (tahminVar() && d.tahmin === n.id) kalemler.push(['Doğru tahmin', PUAN.tahmin]);
+      if (d.batar && d.sonuc.yogunluk) {
+        if (d.batar === (d.sonuc.yogunluk > 1 ? 'batar' : 'yuzer')) kalemler.push(['Batar mı tahmini', PUAN.batar]);
+      }
+      if (d.birim === 'deniz' && d.sonuc.tuzTahmin === TUZ_KATEGORI(d.sonuc.tuzluluk)) kalemler.push(['Tuzluluk tahmini', PUAN.tuzTahmin]);
+      const puan = kalemler.reduce((t, k) => t + k[1], 0);
+      const { komiserOldu } = Depo.vakaKaydet({ ad: d.ad, birim: d.birim, numuneId: n.id, puan });
+      d.bilgi = { numuneId: n.id, kalemler, komiserOldu };
+      git('dosya');
+      Ses.konus(n.konusma, n.ses);
+    }, 1800);
+  }
+
+  function finalBaslat() {
+    git('final');
+    const p = kok.querySelector('[data-yaz]');
+    let i = 0;
+    const yaz = () => { p.textContent = FINAL.metin.slice(0, ++i); if (i < FINAL.metin.length) zamanla(yaz, 35); };
+    yaz();
+    Ses.konus(FINAL.metin);
+  }
+
+  /* ---------- olaylar ---------- */
+  function bagla() {
+    kok.querySelectorAll('[data-e]').forEach(b => b.onclick = () => {
+      const e = b.dataset.e;
+      if (e === 'dokun') git('birim');
+      else if (e === 'iptal' || e === 'bitir') { yeniVaka(); ciz(); }
+      else if (e === 'zar') { d.ad = rastgeleAd(); ciz(); }
+      else if (e === 'adTamam') adTamam();
+      else if (e === 'testBasla') { zamanTemizle(); d.i = 0; git('test'); }
+      else if (e === 'geri') geri();
+      else if (e === 'ileri') {
+        const t = testler()[d.i];
+        if (t.tip === 'sayi') d.sonuc[t.id] = sayiOku(d.sonucTaslak ?? d.sonuc[t.id]);
+        if (t.tip === 'yogunluk') d.sonuc[t.id] = yogunlukHesap().rho;
+        ileri();
+      }
+      else if (e === 'analiz') analiz();
+      else if (e === 'bastan') { d.i = 0; if (d.yog) d.yog.asama = 'sor'; git('test'); }
+      else if (e === 'dosyaBitti') { Ses.sus(); d.bilgi.komiserOldu ? finalBaslat() : git('puan'); }
+      else if (e === 'finalBitti') { Ses.sus(); zamanTemizle(); git('puan'); }
+    });
+
+    kok.querySelectorAll('[data-birim]').forEach(b => b.onclick = () => { d.birim = b.dataset.birim; git('ad'); });
+
+    const ad = kok.querySelector('.ad-girdi');
+    if (ad) {
+      ad.oninput = () => {
+        d.ad = ad.value.replace(/[^\p{L}\p{N} .\-]/gu, '');
+        if (ad.value !== d.ad) ad.value = d.ad;
+        kok.querySelector('[data-e="adTamam"]').disabled = d.ad.trim().length < 2;
+        const o = d.ad.trim().length >= 2 ? Depo.oyuncu(d.ad) : null;
+        kok.querySelector('.uyari').innerHTML = o ? donusMesaji(o) : '';
+      };
+      ad.onkeydown = ev => { if (ev.key === 'Enter') adTamam(); };
+    }
+
+    kok.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => {
+      if (d.gecis) return;
+      d.gecis = true;
+      d.sonuc[testler()[d.i].id] = b.dataset.sec;
+      kok.querySelectorAll('[data-sec]').forEach(x => x.classList.toggle('secili', x === b));
+      zamanla(() => { d.gecis = false; ileri(); }, 280);
+    });
+
+    const sayi = kok.querySelector('[data-sayi]');
+    if (sayi) {
+      sayi.oninput = () => {
+        d.sonucTaslak = sayi.value;
+        const t = testler()[d.i];
+        const v = sayiOku(sayi.value);
+        kok.querySelector('[data-e="ileri"]').disabled = !ileriHazir(t);
+        kok.querySelector('[data-uyari]').textContent =
+          v !== null && v < 5 ? 'Bu değer saf suya çok yakın. Prizmayı kuruladın mı? Yeniden ölçmek isteyebilirsin.' :
+          v !== null && (v < t.min || v > t.max) ? `Değer ${t.min} ile ${t.max} arasında olmalı.` : '';
+      };
+    }
+
+    kok.querySelectorAll('[data-yog]').forEach(b => b.onclick = () => {
+      if (b.dataset.yog === 'evet') { d.yog.asama = 'tahmin'; ciz(); }
+      else { d.sonuc.yogunluk = null; d.batar = null; d.yog = null; ileri(); }
+    });
+    kok.querySelectorAll('[data-batar]').forEach(b => b.onclick = () => { d.batar = b.dataset.batar; d.yog.asama = 'olc'; ciz(); });
+    kok.querySelectorAll('[data-yg]').forEach(inp => inp.oninput = () => {
+      d.yog[inp.dataset.yg] = inp.value;
+      kok.querySelector('[data-hesap]').innerHTML = hesapYaz();
+      kok.querySelector('[data-e="ileri"]').disabled = !ileriHazir(testler()[d.i]);
+    });
+
+    kok.querySelectorAll('[data-tahmin]').forEach(b => b.onclick = () => {
+      d.tahmin = b.dataset.tahmin;
+      kok.querySelectorAll('[data-tahmin]').forEach(x => x.classList.toggle('secili', x === b));
+      kok.querySelector('[data-e="analiz"]').disabled = false;
+    });
+
+    kok.querySelectorAll('[data-soru]').forEach(b => b.onclick = () => {
+      const n = numune(d.bilgi.numuneId), q = n.sorular[+b.dataset.soru];
+      kok.querySelector('[data-balon]').innerHTML = `<span class="s">❓ ${kac(q.s)}</span>${kac(q.c)}`;
+      kok.querySelectorAll('[data-soru]').forEach(x => x.classList.toggle('secili', x === b));
+      Ses.konus(q.c, q.ses);
+    });
+
+    if (d.adim === 'hikaye') zamanla(() => { if (d.adim === 'hikaye') { d.i = 0; git('test'); } }, AYARLAR.hikayeSn * 1000);
+
+    // Görevli menüsü: üst şeride 2 sn basılı tut
+    const uzun = kok.querySelector('[data-uzun]');
+    let basili;
+    uzun.onpointerdown = () => { basili = setTimeout(gorevliMenu, 2000); };
+    uzun.onpointerup = uzun.onpointerleave = uzun.onpointercancel = () => clearTimeout(basili);
+  }
+
+  function adTamam() {
+    if (d.ad.trim().length < 2) return;
+    d.ad = d.ad.trim();
+    git('hikaye');
+  }
+
+  function geri() {
+    d.sonucTaslak = undefined;
+    if (d.adim === 'ad') return git('birim');
+    if (d.adim === 'tahmin') { d.i = testler().length - 1; return git('test'); }
+    const t = testler()[d.i];
+    if (t?.tip === 'yogunluk' && d.yog && d.yog.asama !== 'sor') { d.yog.asama = d.yog.asama === 'olc' ? 'tahmin' : 'sor'; return ciz(); }
+    if (d.i > 0) { d.i--; return ciz(); }
+    git('ad');
+  }
+
+  function gorevliMenu() {
+    const m = document.createElement('div');
+    m.className = 'gorevli';
+    const kisa = kisaMod(), ses = Ayar.oku('ses', true);
+    m.innerHTML = `<div class="kart"><h3>Görevli menüsü</h3>
+      <button class="sec" data-g="kisa">${kisa ? '✅' : '⬜'} Kısa mod (kalabalıkta)</button>
+      <button class="sec" data-g="ses">${ses ? '🔊 Ses açık' : '🔇 Ses kapalı'}</button>
+      <button class="sec" data-g="tam">⛶ Tam ekran</button>
+      <button class="sec" data-g="bekle">↩️ Vakayı iptal et, bekleme ekranına dön</button>
+      <button class="sec" data-g="sifir">🗑️ Skor tablosunu sıfırla</button>
+      <button class="buyuk" data-g="kapat" style="margin-top:6px">Kapat</button></div>`;
+    kok.appendChild(m);
+    m.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
+      const g = b.dataset.g;
+      if (g === 'kisa') { Ayar.yaz('kisa', !kisa); m.remove(); if (d.birim) d.i = Math.min(d.i, testler().length - 1); ciz(); }
+      else if (g === 'ses') { Ayar.yaz('ses', !ses); if (ses) Ses.sus(); m.remove(); }
+      else if (g === 'tam') { document.documentElement.requestFullscreen?.().catch(() => {}); m.remove(); }
+      else if (g === 'bekle') { m.remove(); yeniVaka(); ciz(); }
+      else if (g === 'sifir') {
+        if (b.dataset.onay) { Depo.sifirla(); m.remove(); ciz(); }
+        else { b.dataset.onay = 1; b.textContent = '⚠️ Emin misin? Silmek için tekrar dokun'; }
+      }
+      else m.remove();
+    });
+  }
+
+  // Boşta kalınca bekleme ekranına dön
+  const dokun = () => { bosZaman = Date.now(); };
+  kok.addEventListener('pointerdown', dokun);
+  kok.addEventListener('input', dokun);
+  setInterval(() => {
+    if (['bekleme', 'analiz', 'final'].includes(d.adim)) return;
+    const sinir = ['dosya', 'puan'].includes(d.adim) ? AYARLAR.sonucBeklemeSn : AYARLAR.testBeklemeSn;
+    if (Date.now() - bosZaman > sinir * 1000) { yeniVaka(); ciz(); }
+  }, 5000);
+
+  ciz();
+  return { durum: () => d };
+}
+
+/* =====================================================================
+   5) BAŞLAT + çevrimdışı çalışma (service worker)
+   ===================================================================== */
+window.numunex = Tablet(document.getElementById('app'));
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
