@@ -970,6 +970,8 @@ function Tablet(root) {
    5) BAŞLAT + çevrimdışı çalışma (service worker)
    ===================================================================== */
 window.numunex = Tablet(document.getElementById('app'));
+// Tarayıcıdan bu sitenin verilerini (skorlar) yer azalsa bile silmemesini iste
+try { navigator.storage?.persist?.(); } catch (e) {}
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
