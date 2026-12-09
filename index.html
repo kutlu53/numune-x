@@ -199,47 +199,45 @@ const AD_HAYVAN = ['Baykuş', 'Tilki', 'Kartal', 'Vaşak', 'Şahin', 'Yunus', 'K
    ===================================================================== */
 const BIRIMLER = {
   yeralti: { ad: 'Yer Altı', ikon: '⛏️', renk: 'var(--yeralti)', kisa: 'Taşlar ve madenler',
-    hikaye: 'Kazı alanından kimliği belirsiz bir taş geldi. Etiketi kaybolmuş. Sertliğini, çizgi rengini ve sirkeye tepkisini ölçerek bu taşın kim olduğunu bul.' },
+    hikaye: 'Kazı alanından kimliği belirsiz bir taş geldi. Etiketi kaybolmuş. Suya, sirkeye ve tırnağına nasıl tepki verdiğine bakarak bu taşın kim olduğunu bul.' },
   toprak:  { ad: 'Toprak',   ikon: '🌱', renk: 'var(--toprak)',  kisa: 'Tarım ve doğal lifler',
-    hikaye: 'Gizemli bir numune laboratuvara ulaştı ama onu görmene izin yok! Mikroskop, büyüteç, koku ve dokunma ipuçlarıyla ne olduğunu çöz.' },
+    hikaye: 'Gizemli bir numune laboratuvara ulaştı ama onu görmene izin yok! Mikroskop, koku ve dokunma ipuçlarıyla ne olduğunu çöz.' },
   deniz:   { ad: 'Deniz',    ikon: '🌊', renk: 'var(--deniz)',   kisa: 'Mavi Vatan suları',
     hikaye: 'Bir şişe deniz suyu bulundu, üzerinde yalnızca bir harf var. Tuzluluğunu ölç ve suyun hangi denizden geldiğini bul.' },
 };
 
 const TESTLER = {
   yeralti: [
-    { id: 'sertlik', ad: 'Sertlik', tip: 'secim',
-      nasil: 'Numunenin düz yüzünü önce tırnağınla, sonra bakır parayla çizmeye çalış. Sonra numunenin köşesiyle camı çizmeyi dene.',
-      soru: 'Sonucu seç (tırnaktan başlayarak ilk tutanı):',
-      secenekler: ['Tırnak çizer', 'Para çizer', 'Para çizemez', 'Camı çizer'] },
-    { id: 'cizgi', ad: 'Çizgi rengi', tip: 'secim',
-      nasil: 'Numuneyi porselen karonun pürüzlü arka yüzüne bir kez sürt. Kalan tozun rengine bak.',
-      soru: 'Toz hangi renk?',
-      secenekler: ['Beyaz', 'Kahverengi', 'Diğer'] },
+    { id: 'batarTahmin', ad: 'Tahmin', tip: 'secim', puansiz: true,
+      nasil: 'Taşı eline al, ağırlığını hisset. Suya koymadan önce tahmin et.',
+      soru: 'Sence bu taş suda batar mı, yüzer mi?',
+      secenekler: ['Batar', 'Yüzer'] },
+    { id: 'su', ad: 'Su testi', tip: 'secim',
+      nasil: 'Taşı su kabına yavaşça bırak ve 10 saniye izle. Sonra görevli taşı sudan alıp kurulasın.',
+      soru: 'Ne oldu?',
+      secenekler: ['Battı', 'Yüzdü'] },
     { id: 'sirke', ad: 'Sirke', tip: 'secim',
-      nasil: 'Küçük parçayı petri kabına koy, 2–3 damla sirke damlat ve 10 saniye izle.',
-      soru: 'Kabarcık çıktı mı?',
-      secenekler: ['Kabarcık var', 'Kabarcık yok'] },
-    { id: 'yogunluk', ad: 'Yoğunluk', tip: 'yogunluk', kisaModdaAtla: true,
-      nasil: 'Numuneyi tart. Silindirdeki su seviyesini oku, numuneyi bırak, yeni seviyeyi oku.' },
+      nasil: 'Küçük parçayı petri kabına koy, 2–3 damla sirke damlat ve 10 saniye izle. Kabarcıklar sürekli çıkıyor mu?',
+      soru: 'Köpürdü mü?',
+      secenekler: ['Köpürdü', 'Köpürmedi'] },
+    { id: 'sertlik', ad: 'Sertlik', tip: 'secim', kisaModdaAtla: true,
+      nasil: 'Taşın düz yüzünü tırnağınla çizmeye çalış. Sonra parmağınla sil: iz kaldı mı? Ufalanan toz çizik sayılmaz.',
+      soru: 'Tırnağın taşı çizdi mi?',
+      secenekler: ['Tırnak çizdi', 'Tırnak çizemedi'] },
   ],
   toprak: [
     { id: 'mikroskop', ad: 'Mikroskop', tip: 'secim',
       nasil: 'Mikroskoba bak. Odak ayarına yalnız görevli dokunur.',
       soru: 'Ne görüyorsun?',
       secenekler: ['Lifler', 'Hücreli doku', 'İnce zar'] },
-    { id: 'buyutec', ad: 'Büyüteç', tip: 'secim', kisaModdaAtla: true,
-      nasil: 'Küçük parçaya üstten ışıkla, büyüteçle bak.',
-      soru: 'Yüzey nasıl?',
-      secenekler: ['Pürüzlü', 'Düz ve parlak', 'Tüylü'] },
     { id: 'koku', ad: 'Koku', tip: 'secim',
       nasil: 'Kavanozun kapağını aç, kokuyu elinle kendine doğru yelpazele. Burnunu kavanoza dayama.',
       soru: 'Nasıl kokuyor?',
-      secenekler: ['Çiçeksi', 'Kuruyemiş', 'Meyvemsi', 'Kokusuz'] },
+      secenekler: ['Çiçeksi', 'Kuruyemiş', 'Meyvemsi', 'Yaprak / ot', 'Kokusuz'] },
     { id: 'dokunma', ad: 'Dokunma', tip: 'secim',
       nasil: 'Elini kör kutuya sok ve numuneye dokun.',
       soru: 'Ne hissettin?',
-      secenekler: ['Sert kabuk', 'Yumuşak ve yapışkan', 'Kaygan', 'Yünlü', 'Kuru ve hafif'] },
+      secenekler: ['Sert kabuk', 'Yumuşak ve yapışkan', 'Yumuşak ve kabarık', 'Kuru ve kırılgan'] },
   ],
   deniz: [
     { id: 'tuzTahmin', ad: 'Tahmin', tip: 'secim', puansiz: true,
@@ -264,7 +262,7 @@ const TUZ_KATEGORI = v => v < 20 ? 'Az tuzlu' : v < 31 ? 'Orta' : 'Çok tuzlu';
 const NUMUNELER = [
   /* ---------- YER ALTI ---------- */
   { id: 'mermer', birim: 'yeralti', ad: 'Mermer', em: '🏛️', bilimsel: 'Kalsit',
-    beklenen: { sertlik: ['Para çizer'], cizgi: ['Beyaz'], sirke: ['Kabarcık var'], yogunluk: { deger: 2.7, tolerans: 0.3 } },
+    beklenen: { su: ['Battı'], sirke: ['Köpürdü'], sertlik: ['Tırnak çizemedi'] },
     kartlar: {
       memleket: 'Afyonkarahisar başta olmak üzere Muğla, Balıkesir ve Denizli.',
       dunya: 'Dünya doğal taş rezervinin yaklaşık %40\'ı Türkiye\'de. Ülkemizde 650 çeşit renk ve desende mermer var.',
@@ -277,52 +275,39 @@ const NUMUNELER = [
       { t: 'yerli', s: 'Seni blok olarak mı satmalıyız, işleyip mi?', c: 'İşleyip! Blok mermeri alan ülke onu kesip cilalayınca çok daha pahalıya satıyor. Biz işlersek o kazanç ve iş bizde kalır.' },
       { t: 'ilginc', s: 'Kaç çeşit mermer var?', c: 'Türkiye\'de 650 çeşit renk ve desende mermer bulunuyor. En ünlülerinden biri Afyon mermeri.' },
     ] },
-  { id: 'kolemanit', birim: 'yeralti', ad: 'Bor (Kolemanit)', em: '💎', bilimsel: 'Kolemanit, bir bor minerali',
-    beklenen: { sertlik: ['Para çizemez'], cizgi: ['Beyaz'], sirke: ['Kabarcık yok'], yogunluk: null },
+  { id: 'bor', birim: 'yeralti', ad: 'Bor minerali', em: '💎', bilimsel: 'Kolemanit ya da üleksit',
+    beklenen: { su: ['Battı'], sirke: ['Köpürmedi'], sertlik: ['Tırnak çizemedi', 'Tırnak çizdi'] },
     kartlar: {
       memleket: 'Kütahya (Emet) ve Balıkesir (Bigadiç). Öbür bor yatakları Eskişehir (Kırka) ve Bursa\'da (Kestelek).',
       dunya: 'Dünya bor rezervinin yaklaşık %73\'ü Türkiye\'de. Türkiye bor üretiminde ve ihracatında dünya lideri.',
       hamdan: 'Eti Maden boru borik asit gibi rafine ürünlere çeviriyor. Bandırma\'da en sert üçüncü madde olan bor karbür üretiliyor.',
       hayat: 'Isıya dayanıklı cam, cam elyafı, deterjan, gübre, seramik.' },
     harita: { baslik: 'En çok bor sattığımız ülkeler', merkez: 'Emet · Bigadiç', noktalar: ['Çin', 'ABD', 'Hindistan', 'Hollanda', 'Rusya'] },
-    konusma: 'Ben kolemanitim, bir bor mineraliyim. Dünyadaki bor rezervinin yaklaşık yüzde yetmiş üçü Türkiye\'de!',
+    konusma: 'Ben bir bor mineraliyim. Dünyadaki bor rezervinin yaklaşık yüzde yetmiş üçü Türkiye\'de!',
     sorular: [
-      { t: 'bilim', s: 'Para seni neden çizemedi?', c: 'Sertliğim 4 ile 4,5 arasında. Bakır paradan sertim, ama camdan yumuşağım.' },
+      { t: 'bilim', s: 'Sirke seni neden köpürtmedi?', c: 'Mermer kalsitten yapılmış; sirkeyle tepkimeye girip karbondioksit gazı çıkarır. Benim yapımda bor var, sirkeyle böyle gaz çıkarmam.' },
       { t: 'yerli', s: 'Seni neden ham satmıyoruz?', c: 'Rafine edilince değerim artıyor. Bor karbüre dönüşüp savunma sanayisinde kullanılırsam, ham hâlimin kat kat üzerinde değer kazanırım.' },
       { t: 'ilginc', s: 'En çok nerede kullanılıyorsun?', c: 'Dünyada kullanılan borun neredeyse yarısı cam yapımına gidiyor. Evindeki ısıya dayanıklı cam kaplarda ben varım.' },
     ] },
-  { id: 'luletasi', birim: 'yeralti', ad: 'Lületaşı', em: '🤍', bilimsel: 'Sepiyolit',
-    beklenen: { sertlik: ['Tırnak çizer'], cizgi: ['Beyaz'], sirke: ['Kabarcık yok'], yogunluk: null },
+  { id: 'pomza', birim: 'yeralti', ad: 'Pomza', em: '🌋', bilimsel: 'Volkanik cam köpüğü',
+    // Gözeneklerden çıkan hava sirkede kabarcık yapabilir; kimliği su testi belirler.
+    beklenen: { su: ['Yüzdü'], sirke: ['Köpürmedi', 'Köpürdü'], sertlik: ['Tırnak çizemedi', 'Tırnak çizdi'] },
     kartlar: {
-      memleket: 'Eskişehir. En zengin yataklar Mihalıççık çevresinde.',
-      dunya: 'Dünyanın en kaliteli lületaşı Eskişehir\'de çıkar. "Eskişehir Lületaşı" coğrafi işaretle tescilli.',
-      hamdan: '1972\'den beri ham lületaşı satmak yasak. Yurt dışına yalnızca ustaların işlediği ürünler gidiyor, kazanç ve iş Eskişehir\'de kalıyor.',
-      hayat: 'El yapımı süs eşyaları, takılar, biblolar.' },
-    harita: { baslik: 'İşlenmiş lületaşının gittiği ülkeler', merkez: 'Eskişehir', noktalar: ['Çin', 'İngiltere', 'Hollanda', 'Danimarka', 'Almanya'] },
-    konusma: 'Ben lületaşıyım, Eskişehir\'in beyaz altını. Beni ham satmak yasak: dünyaya ancak ustaların elinden sanat eseri olarak çıkabilirim.',
+      memleket: 'Nevşehir, Kayseri ve Bitlis başta olmak üzere volkanik bölgeler. "Nevşehir Pomzası" 2022\'de menşe adıyla tescillendi.',
+      dunya: 'Türkiye dünyanın en büyük pomza rezervlerinden birine sahip; bazı kaynaklara göre dünya rezervinin yarısına yakını burada. 45\'ten fazla ülkeye satılıyor.',
+      hamdan: 'Ham pomza tonla ucuza satılır. Hafif yapı bloğuna, ısı yalıtımına ya da kot taşlama taşına dönüşünce değeri artar.',
+      hayat: 'Hafif yapı blokları (bims), taşlanmış kot pantolon, topuk taşı.' },
+    harita: { baslik: 'Volkandan kot pantolona', merkez: 'Nevşehir', noktalar: ['Pomza ocağı', 'Kırma, eleme', 'Kot taşlama', 'Eskitilmiş kot'] },
+    konusma: 'Ben pomzayım, volkanların köpüğüyüm. İçim hava dolu minik odacıklarla dolu, bu yüzden taş olduğum hâlde suda yüzerim!',
     sorular: [
-      { t: 'bilim', s: 'Tırnak seni nasıl çizebildi?', c: 'Çok yumuşağım, sertliğim 2 civarında. Ustalar beni bu yüzden kolayca oyabilir.' },
-      { t: 'yerli', s: 'Seni ham satmak neden yasak?', c: 'Yaklaşık üç yüz yıl boyunca ham lületaşı Viyana\'ya gitti, orada işlenip pahalıya satıldı. 1972\'den beri yalnızca işlenmiş lületaşı satılıyor, emeğin değeri bizde kalıyor.' },
-      { t: 'ilginc', s: 'Sana neden "deniz köpüğü" diyorlar?', c: 'Bazı dillerde adım deniz köpüğü anlamına gelir. Beyazlığım ve hafifliğim yüzünden.' },
-    ] },
-  { id: 'kromit', birim: 'yeralti', ad: 'Krom (Kromit)', em: '⚫', bilimsel: 'Kromit, kromun cevheri',
-    beklenen: { sertlik: ['Camı çizer', 'Para çizemez'], cizgi: ['Kahverengi'], sirke: ['Kabarcık yok'], yogunluk: { deger: 4.5, tolerans: 0.4 } },
-    kartlar: {
-      memleket: 'Elazığ (Alacakaya–Guleman), Muğla ve başka iller.',
-      dunya: 'Türkiye 2017\'de krom cevheri üretiminde dünyada 4. sıradaydı. Rezervimiz az ama cevherimiz kaliteli.',
-      hamdan: 'Kromun önemli kısmı ham cevher olarak satılıyor. Elazığ\'da cevher ferrokroma, ferrokrom da paslanmaz çeliğe dönüşüyor. Her adım değeri artırıyor.',
-      hayat: 'Paslanmaz çelik tencere, çatal bıçak, lavabo.' },
-    harita: { baslik: 'Cevherden çeliğe', merkez: 'Elazığ', noktalar: ['Krom cevheri', 'Ferrokrom', 'Paslanmaz çelik'] },
-    konusma: 'Ben kromitim. Paslanmaz çeliğin içindeki krom benden gelir. Beni ham satmak yerine çeliğe çevirmek ülkeye çok daha fazla kazandırır.',
-    sorular: [
-      { t: 'bilim', s: 'Neden kahverengi çizgi bıraktın?', c: 'Çizgi rengi mineralin toz rengidir. Dışım siyah görünse de tozum koyu kahverengidir.' },
-      { t: 'yerli', s: 'Seni ham satınca ne kaybediyoruz?', c: 'Beni ferrokroma çevirip satan ülke hem daha çok kazanıyor hem daha çok insana iş veriyor. Ham satarsak bu kazanç başka ülkede kalır.' },
-      { t: 'ilginc', s: 'Krom tarihte önemli miydi?', c: 'Çok! İkinci Dünya Savaşı sırasında Türk kromu o kadar değerliydi ki büyük devletler onun için Türkiye\'ye baskı yaptı.' },
+      { t: 'bilim', s: 'Taş olduğun hâlde nasıl yüzdün?', c: 'Volkandan fışkıran lav köpürerek hızla soğudu, içimde sayısız gaz kabarcığı hapsoldu. Hava dolu bu gözenekler beni sudan hafif yapıyor.' },
+      { t: 'yerli', s: 'Seni ham satmak yerine ne yapmalıyız?', c: 'Beni kırıp eleyip hafif yapı bloğu, yalıtım malzemesi ya da kot taşlama taşı yaparsak değerim katlanır, iş de burada kalır.' },
+      { t: 'ilginc', s: 'Sirkede gördüğüm kabarcıklar ne?', c: 'Onlar gözeneklerimden kaçan hava! Mermerdeki köpük ise tepkimeyle oluşan karbondioksit gazı. Ben sirkeyle tepkimeye girmem.' },
     ] },
 
   /* ---------- TOPRAK ---------- */
   { id: 'findik', birim: 'toprak', ad: 'Fındık', em: '🌰', bilimsel: 'Corylus avellana',
-    beklenen: { mikroskop: ['İnce zar'], buyutec: ['Düz ve parlak', 'Pürüzlü'], koku: ['Kuruyemiş'], dokunma: ['Sert kabuk'] },
+    beklenen: { mikroskop: ['İnce zar'], koku: ['Kuruyemiş'], dokunma: ['Sert kabuk'] },
     kartlar: {
       memleket: 'Ordu, Giresun ve Karadeniz kıyıları. Üretimin yaklaşık %98\'i Karadeniz\'de.',
       dunya: 'Dünya fındık üretiminin yıllara göre yaklaşık %65-70\'i Türkiye\'den. 2025\'te 122 ülkeye fındık satıldı.',
@@ -336,7 +321,7 @@ const NUMUNELER = [
       { t: 'ilginc', s: 'Ne zaman toplanırsın?', c: 'Yaz sonunda, çoğunlukla ağustos ayında. Karadeniz\'in dik yamaçlarında çoğu zaman elle toplanırım.' },
     ] },
   { id: 'incir', birim: 'toprak', ad: 'Kuru İncir', em: '🟤', bilimsel: 'Ficus carica',
-    beklenen: { mikroskop: ['Hücreli doku'], buyutec: ['Pürüzlü'], koku: ['Meyvemsi'], dokunma: ['Yumuşak ve yapışkan'] },
+    beklenen: { mikroskop: ['Hücreli doku'], koku: ['Meyvemsi'], dokunma: ['Yumuşak ve yapışkan'] },
     kartlar: {
       memleket: 'Aydın (Germencik, Nazilli, İncirliova) ve İzmir.',
       dunya: 'Türkiye kuru incir üretiminde ve ihracatında dünya lideri. Dünya kuru incirinin yaklaşık yarısı bizden.',
@@ -349,36 +334,36 @@ const NUMUNELER = [
       { t: 'yerli', s: 'Coğrafi işaret ne işe yarar?', c: 'Bu etiket benim gerçekten Aydın\'da yetiştiğimi garanti eder. Taklitlerden ayrılırım, alıcı bana güvenir ve daha iyi fiyat öder.' },
       { t: 'ilginc', s: 'Seni en çok kim yiyor?', c: 'Ürettiğimiz kuru incirin büyük kısmı yurt dışına gidiyor. En büyük alıcı ABD.' },
     ] },
-  { id: 'ipek', birim: 'toprak', ad: 'İpek', em: '🧵', bilimsel: 'İpek böceği lifi',
-    beklenen: { mikroskop: ['Lifler'], buyutec: ['Düz ve parlak'], koku: ['Kokusuz'], dokunma: ['Kaygan'] },
+  { id: 'pamuk', birim: 'toprak', ad: 'Pamuk', em: '☁️', bilimsel: 'Gossypium hirsutum',
+    beklenen: { mikroskop: ['Lifler'], koku: ['Kokusuz'], dokunma: ['Yumuşak ve kabarık'] },
     kartlar: {
-      memleket: 'Bursa (ipek böceği yumurtası ve damızlık koza). Koza üretiminin büyük kısmı Diyarbakır\'da.',
-      dunya: 'Türkiye kendi ipek böceği yumurtasını üreten sayılı ülkelerden; Bursa\'da 1963\'ten beri. 2025\'te 118 ton yaş koza üretildi.',
-      hamdan: 'Koza → ham ipek → iplik → kumaş. Türkiye\'de iki ipek çekim fabrikası var ama ürettiğimiz koza ikisini çalıştırmaya yetmiyor.',
-      hayat: 'Eşarp, kravat, el dokuması ipek halı.' },
-    harita: { baslik: 'Kozadan kumaşa', merkez: 'İpek böceği', noktalar: ['Koza', 'Ham ipek', 'İplik', 'Kumaş'] },
-    konusma: 'Ben ipeğim. İpek böceğinin kozasından çekilen tek bir iplikle doğarım. Anadolu\'da bin beş yüz yıldır üretiliyorum.',
+      memleket: 'Şanlıurfa (üretimin yaklaşık %40\'ı), Aydın, Hatay, Diyarbakır, Adana ve İzmir.',
+      dunya: 'Türkiye lif pamuk üretiminde dünyada 7., dekar başına verimde 3. sırada (2024/25 sezonu).',
+      hamdan: 'Tekstil fabrikalarımıza ürettiğimiz pamuk yetmiyor: 2025/26\'da 700 bin ton lif pamuk üretip 825 bin ton ithal etmemiz bekleniyor. Kendi pamuğumuz artarsa para ülkede kalır.',
+      hayat: 'Tişört, kot pantolon, havlu, çarşaf; eczanedeki hidrofil pamuk.' },
+    harita: { baslik: 'Tarladan tişörte', merkez: 'Şanlıurfa', noktalar: ['Kütlü pamuk', 'Lif', 'İplik', 'Kumaş', 'Tişört'] },
+    konusma: 'Ben pamuğum, tarlaların beyaz altınıyım. Tohumumu saran yumuşacık liflerden ipliğe, iplikten giydiğin tişörte dönüşürüm.',
     sorular: [
-      { t: 'bilim', s: 'Neden parlıyorsun?', c: 'Liflerim düz ve pürüzsüz. Işığı ayna gibi yansıtırlar.' },
-      { t: 'yerli', s: 'Fabrika var, neden ipek az?', c: 'İpek böceği yalnızca dut yaprağı yer. Dut bahçesi ve koza yetiştiren aile azalınca fabrikalar boş kalıyor. Bu yüzden köylülere ücretsiz dut fidanı dağıtılıyor.' },
-      { t: 'ilginc', s: 'İpek Yolu\'nun seninle ilgisi ne?', c: 'O eski ticaret yolu adını benden alır. Bursa bu yolun Anadolu\'daki önemli duraklarından biriydi.' },
+      { t: 'bilim', s: 'Mikroskopta gördüğüm lifler ne?', c: 'Her lifim, tohumumun kabuğundan uzayan tek bir hücre. Mikroskopta yassı, kıvrımlı şeritler gibi görünürüm.' },
+      { t: 'yerli', s: 'Pamuk üretip neden bir de dışarıdan alıyoruz?', c: 'Tekstil ve hazır giyim sanayimiz çok büyük, ürettiğimiz pamuk fabrikalara yetmiyor. Çiftçi daha çok pamuk ekerse o para ülkede kalır.' },
+      { t: 'ilginc', s: 'Neden "beyaz altın" deniyor?', c: 'Çünkü çiftçiye, iplik, kumaş ve giyim fabrikalarına iş ve kazanç sağlıyorum. Şanlıurfa\'da hasadım eylül ve ekimde yapılır.' },
     ] },
-  { id: 'tiftik', birim: 'toprak', ad: 'Tiftik', em: '🐐', bilimsel: 'Ankara keçisi yünü',
-    beklenen: { mikroskop: ['Lifler'], buyutec: ['Tüylü'], koku: ['Kokusuz'], dokunma: ['Yünlü'] },
+  { id: 'cay', birim: 'toprak', ad: 'Çay', em: '🍵', bilimsel: 'Camellia sinensis',
+    beklenen: { mikroskop: ['Hücreli doku'], koku: ['Yaprak / ot'], dokunma: ['Kuru ve kırılgan'] },
     kartlar: {
-      memleket: 'Ankara ve çevresi. Ankara keçisinin anavatanı burası.',
-      dunya: 'Bugün tiftik üretiminde Güney Afrika birinci. 2021\'de Türkiye\'de 468 ton tiftik üretildi.',
-      hamdan: '1839\'dan sonra işlenmiş tiftik yerine ham tiftik satmaya başladık, keçiler de başka ülkelere götürüldü. Değerli bir ürünü kaybetmenin hikâyesi.',
-      hayat: 'Kazak, atkı, battaniye.' },
-    harita: { baslik: 'Ankara keçisinin dünyaya yolculuğu', merkez: 'Ankara', noktalar: ['Avustralya 1833', 'Güney Afrika 1838', 'ABD 1849'] },
-    konusma: 'Ben tiftiğim, Ankara keçisinin yünüyüm. Bir zamanlar dünyada rakibim yoktu; bugün birinciliği Güney Afrika\'ya kaptırdık.',
+      memleket: 'Rize, Trabzon, Artvin, Giresun ve Ordu. Yaş çayın yaklaşık üçte ikisi Rize\'den.',
+      dunya: 'Türkiye çay üretiminde dünyada ilk beşte, verimde birinci. Kişi başına çay tüketiminde de dünya birincisiyiz.',
+      hamdan: 'Yaş yaprak fabrikada soldurulur, kıvrılır, mayalanır ve kurutulur. "Rize Çayı" 2022\'de coğrafi işaret aldı; marka olan çay daha iyi fiyata satılır.',
+      hayat: 'Kahvaltıda, misafirlikte, günün her saatinde ince belli bardakta.' },
+    harita: { baslik: 'Yapraktan bardağa', merkez: 'Rize', noktalar: ['Yaş yaprak', 'Soldurma', 'Kıvırma', 'Mayalanma', 'Kurutma'] },
+    konusma: 'Ben Rize çayıyım. Karadeniz\'in bol yağmuru beni yeşertir. Kişi başına en çok çay içilen ülke Türkiye!',
     sorular: [
-      { t: 'bilim', s: 'Liflerinde ne gördüm?', c: 'Liflerimin yüzeyinde ince pullar var. Bu pullar yünlü liflerin özelliğidir.' },
-      { t: 'yerli', s: 'Birinciliği nasıl kaybettik?', c: '1830\'larda birkaç Ankara keçisi Güney Afrika\'ya götürüldü. Orada iyi bakıldılar ve çoğaldılar. Kendi değerimize sahip çıkmazsak başkaları çıkar.' },
-      { t: 'ilginc', s: 'Ankara kedisiyle akraba mısın?', c: 'Hayır! İkimiz de adımızı Ankara\'dan alıyoruz, o kadar.' },
+      { t: 'bilim', s: 'Mikroskopta ne gördüm?', c: 'Yaprağımın hücrelerini. Yaprağın alt yüzünde bitkinin gaz alıp verdiği minik gözenekler de vardır.' },
+      { t: 'yerli', s: 'Çayımızı neden az ihraç ediyoruz?', c: 'Ürettiğimiz çayın neredeyse hepsini kendimiz içiyoruz! Çay ihracatında dünyada ilk yirmi beşte bile değiliz. Kendi markamızla dünyaya açılmak büyük bir fırsat.' },
+      { t: 'ilginc', s: 'Çay Rize\'ye ne zaman geldi?', c: 'Rize\'de çay tarımı 1924\'te çıkarılan bir kanunla başladı. Bugün bazı yerlerin adı bile çaydan gelir: Çaykara, Çayeli.' },
     ] },
   { id: 'gul', birim: 'toprak', ad: 'Yağ Gülü', em: '🌹', bilimsel: 'Rosa damascena',
-    beklenen: { mikroskop: ['Hücreli doku', 'İnce zar'], buyutec: ['Pürüzlü', 'Düz ve parlak'], koku: ['Çiçeksi'], dokunma: ['Kuru ve hafif'] },
+    beklenen: { mikroskop: ['Hücreli doku', 'İnce zar'], koku: ['Çiçeksi'], dokunma: ['Kuru ve kırılgan'] },
     kartlar: {
       memleket: 'Isparta ve çevresi (Burdur, Afyon, Denizli).',
       dunya: 'Dünya gül yağı üretiminin yaklaşık %65\'i Isparta\'dan. Türkiye ve Bulgaristan dünyanın iki büyük yağ gülü üreticisi.',
@@ -512,7 +497,6 @@ function uyuyorMu(n, sonuc) {
     if (v === undefined || v === null) continue;      // test yapılmadı (kısa mod / suya konmadı)
     const b = n.beklenen[t.id];
     if (t.tip === 'secim') { if (b && !b.includes(v)) return false; }
-    else if (t.tip === 'yogunluk') { if (!b || Math.abs(v - b.deger) > b.tolerans) return false; }
     else if (t.tip === 'sayi') { if (!b || v < b.min || v >= b.max) return false; }
   }
   return true;
@@ -556,7 +540,7 @@ function Tablet(root) {
 
   function yeniVaka() {
     zamanTemizle(); Ses.sus();
-    d = { adim: 'bekleme', birim: null, ad: '', sonuc: {}, i: 0, tahmin: null, batar: null, yog: null, bilgi: null, gecis: false, sonucTaslak: undefined };
+    d = { adim: 'bekleme', birim: null, ad: '', sonuc: {}, i: 0, tahmin: null, bilgi: null, gecis: false, sonucTaslak: undefined };
   }
   yeniVaka();
 
@@ -636,8 +620,6 @@ function Tablet(root) {
           const v = d.sonucTaslak ?? d.sonuc[t.id];
           g += `<div class="orta"><div class="olcum"><label>${t.soru} (${t.birim})<input inputmode="decimal" data-sayi value="${v ?? ''}" placeholder="0"></label></div>
             <div class="uyari" data-uyari></div></div>`;
-        } else if (t.tip === 'yogunluk') {
-          g += yogunlukCiz();
         }
         g += `<div class="alt-sira"><button class="ikincil" data-e="geri">← Geri</button>
           ${t.tip !== 'secim' ? `<button class="buyuk" data-e="ileri" ${ileriHazir(t) ? '' : 'disabled'}>Kaydet</button>` : ''}</div>`;
@@ -700,7 +682,7 @@ function Tablet(root) {
             <div class="kart puanlar">${s.kalemler.map(k => `<div><span>${k[0]}</span><b>+${k[1]}</b></div>`).join('')}
               <div class="top"><span>Toplam puanın</span><span>${o.puan}</span></div></div>
             <div class="rozet"><div class="r">${rutbe(o) === 'Komiser' ? '🎖️' : '⭐'} ${rutbe(o)}</div>
-              <small>Görevliye göster: dedektif kartına <b>${rutbe(o)}</b> damgası vurulsun. Fındığını almayı unutma!</small></div>
+              <small>Görevliye göster: sana <b>${rutbe(o)}</b> kartını versin. Fındığını almayı unutma!</small></div>
             ${kalan.length ? `<p class="t-aciklama">Komiser olmak için kalan birimler: <b class="vurgu-yazi">${kalan.map(k => BIRIMLER[k].ikon + ' ' + BIRIMLER[k].ad).join(', ')}</b>. İstersen sonra aynı adla tekrar gel.</p>` : ''}
           </div><div class="sag"><h3>🏆 Skor tablosu</h3>${miniSkor(o.ad, 8)}</div></div>
           <div class="alt-sira"><button class="buyuk" data-e="bitir">Vakayı kapat</button></div>`;
@@ -744,42 +726,13 @@ function Tablet(root) {
     </svg>`;
   }
 
-  /* ---------- yoğunluk: görevli sorusu → batar mı? → ölçüm ---------- */
-  function yogunlukCiz() {
-    const y = d.yog || (d.yog = { asama: 'sor', kutle: '', ilk: '', son: '' });
-    if (y.asama === 'sor') return `<p class="soru">Görevliye sor: Bu numune suya konur mu?</p>`
-      + izgara(2, `<button class="sec" data-yog="evet"><span class="em">💧</span>Evet, ölçelim</button><button class="sec" data-yog="hayir"><span class="em">⏭️</span>Hayır, atla</button>`);
-    if (y.asama === 'tahmin') return `<p class="soru">Önce tahmin et: Numune suda batar mı? (+${PUAN.batar} puan)</p>`
-      + izgara(2, `<button class="sec" data-batar="batar"><span class="em">⬇️</span>Batar</button><button class="sec" data-batar="yuzer"><span class="em">⬆️</span>Yüzer</button>`);
-    return `<div class="orta"><div class="olcum">
-      <label>Kütle (g)<input inputmode="decimal" data-yg="kutle" value="${kac(y.kutle)}" placeholder="0,00"></label>
-      <label>İlk su seviyesi (ml)<input inputmode="decimal" data-yg="ilk" value="${kac(y.ilk)}" placeholder="0"></label>
-      <label>Numuneyle seviye (ml)<input inputmode="decimal" data-yg="son" value="${kac(y.son)}" placeholder="0"></label></div>
-      <div class="hesap" data-hesap>${hesapYaz()}</div></div>`;
-  }
-  function yogunlukHesap() {
-    const y = d.yog; if (!y) return null;
-    const m = sayiOku(y.kutle), a = sayiOku(y.ilk), b = sayiOku(y.son);
-    if (m === null || a === null || b === null) return null;
-    const v = b - a;
-    if (m <= 0 || v <= 0) return { hata: v <= 0 ? 'İkinci seviye ilkinden büyük olmalı.' : 'Kütle sıfırdan büyük olmalı.' };
-    return { m, v, rho: m / v };
-  }
-  function hesapYaz() {
-    const h = yogunlukHesap();
-    if (!h) return '<span style="color:var(--soluk)">Üç değeri gir, yoğunluğu ben hesaplayayım.</span>';
-    if (h.hata) return `<span style="color:var(--kotu)">${h.hata}</span>`;
-    return `Hacim = ${sayiYaz(h.v, 1)} cm³ · Yoğunluk = ${sayiYaz(h.m)} ÷ ${sayiYaz(h.v, 1)} = <b>${sayiYaz(h.rho)} g/cm³</b>`;
-  }
   function ileriHazir(t) {
     if (t.tip === 'sayi') { const v = sayiOku(d.sonucTaslak ?? d.sonuc[t.id] ?? ''); return v !== null && v >= t.min && v <= t.max; }
-    if (t.tip === 'yogunluk') { const h = yogunlukHesap(); return d.yog?.asama === 'olc' && h && !h.hata; }
     return true;
   }
   function degerYaz(t) {
     const v = d.sonuc[t.id];
     if (v === undefined || v === null) return '—';
-    if (t.tip === 'yogunluk') return sayiYaz(v) + ' g/cm³';
     if (t.tip === 'sayi') return '‰' + sayiYaz(v, 1);
     return kac(v);
   }
@@ -799,9 +752,8 @@ function Tablet(root) {
       const n = bulunan[0];
       const kalemler = [['Vaka çözüldü', PUAN.vaka]];
       if (tahminVar() && d.tahmin === n.id) kalemler.push(['Doğru tahmin', PUAN.tahmin]);
-      if (d.batar && d.sonuc.yogunluk) {
-        if (d.batar === (d.sonuc.yogunluk > 1 ? 'batar' : 'yuzer')) kalemler.push(['Batar mı tahmini', PUAN.batar]);
-      }
+      const { batarTahmin: bt, su } = d.sonuc;
+      if (bt && su && (bt === 'Batar') === (su === 'Battı')) kalemler.push(['Batar mı tahmini', PUAN.batar]);
       if (d.birim === 'deniz' && d.sonuc.tuzTahmin === TUZ_KATEGORI(d.sonuc.tuzluluk)) kalemler.push(['Tuzluluk tahmini', PUAN.tuzTahmin]);
       const puan = kalemler.reduce((t, k) => t + k[1], 0);
       const { komiserOldu } = Depo.vakaKaydet({ ad: d.ad, birim: d.birim, numuneId: n.id, puan });
@@ -833,11 +785,10 @@ function Tablet(root) {
       else if (e === 'ileri') {
         const t = testler()[d.i];
         if (t.tip === 'sayi') d.sonuc[t.id] = sayiOku(d.sonucTaslak ?? d.sonuc[t.id]);
-        if (t.tip === 'yogunluk') d.sonuc[t.id] = yogunlukHesap().rho;
         ileri();
       }
       else if (e === 'analiz') analiz();
-      else if (e === 'bastan') { d.i = 0; if (d.yog) d.yog.asama = 'sor'; git('test'); }
+      else if (e === 'bastan') { d.i = 0; git('test'); }
       else if (e === 'dosyaBitti') { Ses.sus(); d.bilgi.komiserOldu ? finalBaslat() : git('puan'); }
       else if (e === 'finalBitti') { Ses.sus(); zamanTemizle(); git('puan'); }
     });
@@ -877,17 +828,6 @@ function Tablet(root) {
       };
     }
 
-    kok.querySelectorAll('[data-yog]').forEach(b => b.onclick = () => {
-      if (b.dataset.yog === 'evet') { d.yog.asama = 'tahmin'; ciz(); }
-      else { d.sonuc.yogunluk = null; d.batar = null; d.yog = null; ileri(); }
-    });
-    kok.querySelectorAll('[data-batar]').forEach(b => b.onclick = () => { d.batar = b.dataset.batar; d.yog.asama = 'olc'; ciz(); });
-    kok.querySelectorAll('[data-yg]').forEach(inp => inp.oninput = () => {
-      d.yog[inp.dataset.yg] = inp.value;
-      kok.querySelector('[data-hesap]').innerHTML = hesapYaz();
-      kok.querySelector('[data-e="ileri"]').disabled = !ileriHazir(testler()[d.i]);
-    });
-
     kok.querySelectorAll('[data-tahmin]').forEach(b => b.onclick = () => {
       d.tahmin = b.dataset.tahmin;
       kok.querySelectorAll('[data-tahmin]').forEach(x => x.classList.toggle('secili', x === b));
@@ -920,8 +860,6 @@ function Tablet(root) {
     d.sonucTaslak = undefined;
     if (d.adim === 'ad') { d.birim = null; return git('birim'); }
     if (d.adim === 'tahmin') { d.i = testler().length - 1; return git('test'); }
-    const t = testler()[d.i];
-    if (t?.tip === 'yogunluk' && d.yog && d.yog.asama !== 'sor') { d.yog.asama = d.yog.asama === 'olc' ? 'tahmin' : 'sor'; return ciz(); }
     if (d.i > 0) { d.i--; return ciz(); }
     git('ad');
   }

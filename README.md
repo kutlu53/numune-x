@@ -7,12 +7,12 @@ Tek bir Android tablette çalışan, internetsiz de açılan web uygulaması (PW
 2. **Birim seçimi:** Ziyaretçi karttaki simgeye dokunur (⛏️ Yer Altı · 🌱 Toprak · 🌊 Deniz)
 3. **Dedektif adı:** Takma ad yazılır ya da 🎲 "Bana ad ver" düğmesine basılır. Daha önce gelmiş biri aynı adı yazınca rütbesi ve kalan birimleri görünür
 4. **Hikâye:** 10 saniye ekranda kalır, geçilebilir
-5. **Testler:** Birime göre 2–4 adım
-6. **Tahmin:** Yer Altı ve Toprak'ta testlerden sonra yapılır, doğrusu +50 puan. Deniz'de tuzluluk tahmini ölçümden önce yapılır, doğrusu +30 puan
+5. **Testler:** Yer Altı: batar mı tahmini, su, sirke, tırnak (kısa modda tırnak atlanır) · Toprak: mikroskop, koku, dokunma · Deniz: tuzluluk tahmini, ölçüm
+6. **Tahmin:** Yer Altı ve Toprak'ta testlerden sonra yapılır, doğrusu +50 puan. Yer Altı'nda "batar mı" tahmini doğruysa +20. Deniz'de tuzluluk tahmini ölçümden önce yapılır, doğrusu +30 puan
 7. **Analiz:** Kimlik tespit edilir ya da "Gözlemi tekrarla" ekranı açılır
 8. **Vaka dosyası:** Ürün sesli konuşur, üretim merkezi ve ihracat animasyonu oynar (Deniz'de Mavi Vatan dosyası açılır). Sorgu odasında bir soru seçilir
 9. **Gizli dosya:** Sadece Komiser olunca açılır (Oruç Reis)
-10. **Puan:** Puan dökümü, skor tablosundaki sıra ve karta vurulacak damga gösterilir (Dedektif ya da Komiser). Komiserliğe kalan birimler de yazar
+10. **Puan:** Puan dökümü, skor tablosundaki sıra ve görevlinin vereceği kart gösterilir (Dedektif ya da Komiser). Komiserliğe kalan birimler de yazar
 11. Ekran bekleme ekranına döner. Testler sırasında 3 dakika, dosya ve puan ekranında 90 saniye dokunulmazsa kendiliğinden döner
 
 ## Bilgisayarda deneme
