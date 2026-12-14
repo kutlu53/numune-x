@@ -232,7 +232,7 @@ const TESTLER = {
   ],
   toprak: [
     { id: 'mikroskop', ad: 'Mikroskop', tip: 'secim',
-      nasil: 'Mikroskoba bak. Odak ayarına yalnız görevli dokunur.',
+      nasil: 'Mikroskoba bak. Odak ayarına yalnız görevli dokunur. Görevli ikinci bir lamel takarsa ona da bak.',
       soru: 'Ne görüyorsun?',
       secenekler: ['Lifler', 'Hücreli doku', 'İnce zar'] },
     { id: 'koku', ad: 'Koku', tip: 'secim',
@@ -341,7 +341,7 @@ const NUMUNELER = [
 
   /* ---------- TOPRAK ---------- */
   { id: 'findik', birim: 'toprak', ad: 'Fındık', em: '🌰', bilimsel: 'Corylus avellana',
-    beklenen: { mikroskop: ['İnce zar'], koku: ['Kuruyemiş'], dokunma: ['Sert kabuk'] },
+    beklenen: { mikroskop: ['İnce zar', 'Hücreli doku'], koku: ['Kuruyemiş'], dokunma: ['Sert kabuk'] },
     kartlar: {
       memleket: 'Ordu, Giresun ve Karadeniz kıyıları. Üretimin yaklaşık %98\'i Karadeniz\'de.',
       dunya: 'Dünya fındık üretiminin yıllara göre yaklaşık %65-70\'i Türkiye\'den. 2025\'te 122 ülkeye fındık satıldı.',
@@ -350,7 +350,7 @@ const NUMUNELER = [
     harita: { baslik: 'En çok fındık sattığımız ülkeler', merkez: 'Ordu · Giresun', noktalar: ['Almanya', 'İtalya', 'Fransa'] },
     konusma: 'Ben fındığım! Dünyadaki fındığın üçte ikisine yakını Karadeniz\'den çıkar. Ordu benim memleketim.',
     sorular: [
-      { t: 'bilim', s: 'Mikroskopta gördüğüm zar ne?', c: 'Kabuğumun içinde beni saran ince, kahverengi bir zar var. Mikroskopta onun dokusunu gördün.' },
+      { t: 'bilim', s: 'Mikroskopta ne gördüm?', c: 'İki şey: kabuğumun altında beni saran ince, kahverengi zarı ve içimin hücrelerini. İç hücrelerim yağla doludur; fındığın yarıdan fazlası yağdır.' },
       { t: 'yerli', s: 'Ham fındık yerine neden krema satmalıyız?', c: 'Bir kavanoz kremada fındık az, emek ve marka çok. Beni işleyip kendi markamızla satarsak aynı fındık çok daha fazla kazandırır.' },
       { t: 'ilginc', s: 'Ne zaman toplanırsın?', c: 'Yaz sonunda, çoğunlukla ağustos ayında. Karadeniz\'in dik yamaçlarında çoğu zaman elle toplanırım.' },
     ] },
