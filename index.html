@@ -184,7 +184,7 @@ const AYARLAR = {
   hikayeSn: 10,
 };
 
-const PUAN = { vaka: 100, tahmin: 50, batar: 20, tuzTahmin: 30 };
+const PUAN = { vaka: 100, tahmin: 50, tuzTahmin: 30 };
 
 // "Bana ad ver" düğmesi için
 const AD_SIFAT = ['Keskin', 'Çevik', 'Sessiz', 'Meraklı', 'Zeki', 'Titiz', 'Cesur', 'Sabırlı', 'Gözü Pek', 'Hızlı'];
@@ -199,7 +199,7 @@ const AD_HAYVAN = ['Baykuş', 'Tilki', 'Kartal', 'Vaşak', 'Şahin', 'Yunus', 'K
    ===================================================================== */
 const BIRIMLER = {
   yeralti: { ad: 'Yer Altı', ikon: '⛏️', renk: 'var(--yeralti)', kisa: 'Taşlar ve madenler',
-    hikaye: 'Kazı alanından kimliği belirsiz bir taş geldi. Etiketi kaybolmuş. Suya, sirkeye ve tırnağına nasıl tepki verdiğine bakarak bu taşın kim olduğunu bul.' },
+    hikaye: 'Kazı alanından kimliği belirsiz bir taş geldi. Etiketi kaybolmuş. Ağırlığına, sirkeye ve tırnağına verdiği tepkiye bakarak bu taşın kim olduğunu bul.' },
   toprak:  { ad: 'Toprak',   ikon: '🌱', renk: 'var(--toprak)',  kisa: 'Tarım ve doğal lifler',
     hikaye: 'Gizemli bir numune laboratuvara ulaştı ama onu görmene izin yok! Mikroskop, koku ve dokunma ipuçlarıyla ne olduğunu çöz.' },
   deniz:   { ad: 'Deniz',    ikon: '🌊', renk: 'var(--deniz)',   kisa: 'Mavi Vatan suları',
@@ -208,19 +208,15 @@ const BIRIMLER = {
 
 const TESTLER = {
   yeralti: [
-    { id: 'batarTahmin', ad: 'Tahmin', tip: 'secim', puansiz: true,
-      nasil: 'Taşı eline al, ağırlığını hisset. Suya koymadan önce tahmin et.',
-      soru: 'Sence bu taş suda batar mı, yüzer mi?',
-      secenekler: ['Batar', 'Yüzer'] },
-    { id: 'su', ad: 'Su testi', tip: 'secim',
-      nasil: 'Taşı su kabına yavaşça bırak ve 10 saniye izle. Sonra görevli taşı sudan alıp kurulasın.',
-      soru: 'Ne oldu?',
-      secenekler: ['Battı', 'Yüzdü'] },
+    { id: 'agirlik', ad: 'Ağırlık', tip: 'secim', kisaModdaAtla: true,
+      nasil: 'Taşı avucuna al ve tart. Masadaki öbür taşlarla karşılaştırabilirsin.',
+      soru: 'Taş elinde nasıl?',
+      secenekler: ['Çok hafif', 'Normal taş gibi ağır'] },
     { id: 'sirke', ad: 'Sirke', tip: 'secim',
       nasil: 'Küçük parçayı petri kabına koy, 2–3 damla sirke damlat ve 10 saniye izle. Kabarcıklar sürekli çıkıyor mu?',
       soru: 'Köpürdü mü?',
       secenekler: ['Köpürdü', 'Köpürmedi'] },
-    { id: 'sertlik', ad: 'Sertlik', tip: 'secim', kisaModdaAtla: true,
+    { id: 'sertlik', ad: 'Sertlik', tip: 'secim',
       nasil: 'Taşın düz yüzünü tırnağınla çizmeye çalış. Sonra parmağınla sil: iz kaldı mı? Ufalanan toz çizik sayılmaz.',
       soru: 'Tırnağın taşı çizdi mi?',
       secenekler: ['Tırnak çizdi', 'Tırnak çizemedi'] },
@@ -262,7 +258,7 @@ const TUZ_KATEGORI = v => v < 20 ? 'Az tuzlu' : v < 31 ? 'Orta' : 'Çok tuzlu';
 const NUMUNELER = [
   /* ---------- YER ALTI ---------- */
   { id: 'mermer', birim: 'yeralti', ad: 'Mermer', em: '🏛️', bilimsel: 'Kalsit',
-    beklenen: { su: ['Battı'], sirke: ['Köpürdü'], sertlik: ['Tırnak çizemedi'] },
+    beklenen: { agirlik: ['Normal taş gibi ağır'], sirke: ['Köpürdü'], sertlik: ['Tırnak çizemedi'] },
     kartlar: {
       memleket: 'Afyonkarahisar başta olmak üzere Muğla, Balıkesir ve Denizli.',
       dunya: 'Dünya doğal taş rezervinin yaklaşık %40\'ı Türkiye\'de. Ülkemizde 650 çeşit renk ve desende mermer var.',
@@ -275,34 +271,33 @@ const NUMUNELER = [
       { t: 'yerli', s: 'Seni blok olarak mı satmalıyız, işleyip mi?', c: 'İşleyip! Blok mermeri alan ülke onu kesip cilalayınca çok daha pahalıya satıyor. Biz işlersek o kazanç ve iş bizde kalır.' },
       { t: 'ilginc', s: 'Kaç çeşit mermer var?', c: 'Türkiye\'de 650 çeşit renk ve desende mermer bulunuyor. En ünlülerinden biri Afyon mermeri.' },
     ] },
-  { id: 'bor', birim: 'yeralti', ad: 'Bor minerali', em: '💎', bilimsel: 'Kolemanit ya da üleksit',
-    beklenen: { su: ['Battı'], sirke: ['Köpürmedi'], sertlik: ['Tırnak çizemedi', 'Tırnak çizdi'] },
+  { id: 'bor', birim: 'yeralti', ad: 'Bor (Kolemanit)', em: '💎', bilimsel: 'Kolemanit, bir bor minerali',
+    beklenen: { agirlik: ['Normal taş gibi ağır'], sirke: ['Köpürmedi'], sertlik: ['Tırnak çizemedi'] },
     kartlar: {
       memleket: 'Kütahya (Emet) ve Balıkesir (Bigadiç). Öbür bor yatakları Eskişehir (Kırka) ve Bursa\'da (Kestelek).',
       dunya: 'Dünya bor rezervinin yaklaşık %73\'ü Türkiye\'de. Türkiye bor üretiminde ve ihracatında dünya lideri.',
       hamdan: 'Eti Maden boru borik asit gibi rafine ürünlere çeviriyor. Bandırma\'da en sert üçüncü madde olan bor karbür üretiliyor.',
       hayat: 'Isıya dayanıklı cam, cam elyafı, deterjan, gübre, seramik.' },
     harita: { baslik: 'En çok bor sattığımız ülkeler', merkez: 'Emet · Bigadiç', noktalar: ['Çin', 'ABD', 'Hindistan', 'Hollanda', 'Rusya'] },
-    konusma: 'Ben bir bor mineraliyim. Dünyadaki bor rezervinin yaklaşık yüzde yetmiş üçü Türkiye\'de!',
+    konusma: 'Ben kolemanitim, bir bor mineraliyim. Dünyadaki bor rezervinin yaklaşık yüzde yetmiş üçü Türkiye\'de!',
     sorular: [
-      { t: 'bilim', s: 'Sirke seni neden köpürtmedi?', c: 'Mermer kalsitten yapılmış; sirkeyle tepkimeye girip karbondioksit gazı çıkarır. Benim yapımda bor var, sirkeyle böyle gaz çıkarmam.' },
+      { t: 'bilim', s: 'Tırnak seni neden çizemedi?', c: 'Sertliğim 4 ile 4,5 arasında; tırnağın ise yaklaşık 2,5. Bir şey ancak kendinden yumuşak olanı çizebilir.' },
       { t: 'yerli', s: 'Seni neden ham satmıyoruz?', c: 'Rafine edilince değerim artıyor. Bor karbüre dönüşüp savunma sanayisinde kullanılırsam, ham hâlimin kat kat üzerinde değer kazanırım.' },
       { t: 'ilginc', s: 'En çok nerede kullanılıyorsun?', c: 'Dünyada kullanılan borun neredeyse yarısı cam yapımına gidiyor. Evindeki ısıya dayanıklı cam kaplarda ben varım.' },
     ] },
-  { id: 'pomza', birim: 'yeralti', ad: 'Pomza', em: '🌋', bilimsel: 'Volkanik cam köpüğü',
-    // Gözeneklerden çıkan hava sirkede kabarcık yapabilir; kimliği su testi belirler.
-    beklenen: { su: ['Yüzdü'], sirke: ['Köpürmedi', 'Köpürdü'], sertlik: ['Tırnak çizemedi', 'Tırnak çizdi'] },
+  { id: 'luletasi', birim: 'yeralti', ad: 'Lületaşı', em: '🤍', bilimsel: 'Sepiyolit',
+    beklenen: { agirlik: ['Çok hafif'], sirke: ['Köpürmedi'], sertlik: ['Tırnak çizdi'] },
     kartlar: {
-      memleket: 'Nevşehir, Kayseri ve Bitlis başta olmak üzere volkanik bölgeler. "Nevşehir Pomzası" 2022\'de menşe adıyla tescillendi.',
-      dunya: 'Türkiye dünyanın en büyük pomza rezervlerinden birine sahip; bazı kaynaklara göre dünya rezervinin yarısına yakını burada. 45\'ten fazla ülkeye satılıyor.',
-      hamdan: 'Ham pomza tonla ucuza satılır. Hafif yapı bloğuna, ısı yalıtımına ya da kot taşlama taşına dönüşünce değeri artar.',
-      hayat: 'Hafif yapı blokları (bims), taşlanmış kot pantolon, topuk taşı.' },
-    harita: { baslik: 'Volkandan kot pantolona', merkez: 'Nevşehir', noktalar: ['Pomza ocağı', 'Kırma, eleme', 'Kot taşlama', 'Eskitilmiş kot'] },
-    konusma: 'Ben pomzayım, volkanların köpüğüyüm. İçim hava dolu minik odacıklarla dolu, bu yüzden taş olduğum hâlde suda yüzerim!',
+      memleket: 'Eskişehir. En zengin yataklar Mihalıççık çevresinde.',
+      dunya: 'Dünyanın en kaliteli lületaşı Eskişehir\'de çıkar. "Eskişehir Lületaşı" coğrafi işaretle tescilli.',
+      hamdan: '1972\'den beri ham lületaşı satmak yasak. Yurt dışına yalnızca ustaların işlediği ürünler gidiyor, kazanç ve iş Eskişehir\'de kalıyor.',
+      hayat: 'El yapımı süs eşyaları, takılar, biblolar.' },
+    harita: { baslik: 'İşlenmiş lületaşının gittiği ülkeler', merkez: 'Eskişehir', noktalar: ['Çin', 'İngiltere', 'Hollanda', 'Danimarka', 'Almanya'] },
+    konusma: 'Ben lületaşıyım, Eskişehir\'in beyaz altını. Beni ham satmak yasak: dünyaya ancak ustaların elinden sanat eseri olarak çıkabilirim.',
     sorular: [
-      { t: 'bilim', s: 'Taş olduğun hâlde nasıl yüzdün?', c: 'Volkandan fışkıran lav köpürerek hızla soğudu, içimde sayısız gaz kabarcığı hapsoldu. Hava dolu bu gözenekler beni sudan hafif yapıyor.' },
-      { t: 'yerli', s: 'Seni ham satmak yerine ne yapmalıyız?', c: 'Beni kırıp eleyip hafif yapı bloğu, yalıtım malzemesi ya da kot taşlama taşı yaparsak değerim katlanır, iş de burada kalır.' },
-      { t: 'ilginc', s: 'Sirkede gördüğüm kabarcıklar ne?', c: 'Onlar gözeneklerimden kaçan hava! Mermerdeki köpük ise tepkimeyle oluşan karbondioksit gazı. Ben sirkeyle tepkimeye girmem.' },
+      { t: 'bilim', s: 'Tırnak seni nasıl çizebildi?', c: 'Çok yumuşağım, sertliğim 2 civarında. Ustalar beni bu yüzden kolayca oyabilir.' },
+      { t: 'yerli', s: 'Seni ham satmak neden yasak?', c: 'Yaklaşık üç yüz yıl boyunca ham lületaşı Viyana\'ya gitti, orada işlenip pahalıya satıldı. 1972\'den beri yalnızca işlenmiş lületaşı satılıyor, emeğin değeri bizde kalıyor.' },
+      { t: 'ilginc', s: 'Neden bu kadar hafifsin?', c: 'İçim gözle görülmeyen minik boşluklarla dolu. Bu yüzden elinde bir taştan çok daha hafif hissedersin. Bazı dillerde adım "deniz köpüğü" anlamına gelir.' },
     ] },
 
   /* ---------- TOPRAK ---------- */
@@ -752,8 +747,6 @@ function Tablet(root) {
       const n = bulunan[0];
       const kalemler = [['Vaka çözüldü', PUAN.vaka]];
       if (tahminVar() && d.tahmin === n.id) kalemler.push(['Doğru tahmin', PUAN.tahmin]);
-      const { batarTahmin: bt, su } = d.sonuc;
-      if (bt && su && (bt === 'Batar') === (su === 'Battı')) kalemler.push(['Batar mı tahmini', PUAN.batar]);
       if (d.birim === 'deniz' && d.sonuc.tuzTahmin === TUZ_KATEGORI(d.sonuc.tuzluluk)) kalemler.push(['Tuzluluk tahmini', PUAN.tuzTahmin]);
       const puan = kalemler.reduce((t, k) => t + k[1], 0);
       const { komiserOldu } = Depo.vakaKaydet({ ad: d.ad, birim: d.birim, numuneId: n.id, puan });
