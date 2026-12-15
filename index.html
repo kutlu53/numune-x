@@ -220,6 +220,15 @@
   .sorgu-ekran .sorgu .secenekler { display: grid; gap: .6em; }
   .alt-sira.iki .ikincil { padding: .7em 1em; font-size: 1.1em; }
   .alt-sira.iki .buyuk { flex: 1; }
+
+  .f-kb { transform-box: fill-box; transform-origin: center; animation: fkb 9s ease-out forwards; }
+  @keyframes fkb { from { transform: scale(1.0); } to { transform: scale(1.12); } }
+  .vaka-no { display: flex; flex-direction: column; align-items: center; gap: .15em; padding: .5em 1.6em .6em; border-radius: 1em;
+    background: var(--panel); border: 3px solid var(--c); }
+  .vaka-no span { font-size: .9em; color: var(--soluk); font-weight: 700; }
+  .vaka-no b { font-size: 3.2em; line-height: 1.05; color: var(--c); font-variant-numeric: tabular-nums; }
+  .vaka-no b.dur { animation: fpop .5s cubic-bezier(.2,1.5,.4,1); }
+  .vaka-no small { font-size: .85em; color: var(--soluk); }
 </style>
 </head>
 <body>
@@ -236,7 +245,7 @@ const AYARLAR = {
   altBaslik: 'Yerli Malı Dedektifleri',
   testBeklemeSn: 180,     // Testler sırasında bu kadar saniye dokunulmazsa bekleme ekranına döner
   sonucBeklemeSn: 90,     // Dosya ve puan ekranında bu kadar saniye sonra döner
-  hikayeSn: 10,
+  hikayeSn: 15,
 };
 
 const PUAN = { vaka: 100, tahmin: 50, batar: 20, tuzTahmin: 30 };
@@ -287,9 +296,9 @@ const TESTLER = {
   ],
   toprak: [
     { id: 'mikroskop', ad: 'Mikroskop', tip: 'secim',
-      nasil: 'Mikroskoba bak. Odak ayarına yalnız görevli dokunur. Görevli ikinci bir lamel takarsa ona da bak.',
-      soru: 'Ne görüyorsun?',
-      secenekler: ['Lifler', 'Hücreli doku', 'İnce zar'] },
+      nasil: 'Mikroskobun ekranına bak. Ayarlara yalnız görevli dokunur. Görevli ikinci bir lamel takarsa ona da bak.',
+      soru: 'Ekranda ne görüyorsun?',
+      secenekler: ['İplik gibi lifler', 'Kırmızı ya da sarı, parlak yüzey', 'Kahverengi zar ya da kıvrık parçalar', 'Açık zeminde küçük noktalar'] },
     { id: 'koku', ad: 'Koku', tip: 'secim',
       nasil: 'Kavanozun kapağını aç, kokuyu elinle kendine doğru yelpazele. Burnunu kavanoza dayama.',
       soru: 'Nasıl kokuyor?',
@@ -320,6 +329,14 @@ const TUZ_KATEGORI = v => v < 20 ? 'Az tuzlu' : v < 30 ? 'Orta' : v < 37 ? 'Tuzl
    sorular  → sorgu odası; t: 'bilim' (testle bağlantılı), 'yerli' (yerli üretim), 'ilginc' (biliyor muydun?)
    Rakamların kaynakları rehberdeki "Ürün dosyaları" bölümünde. Rakamlar yıla göre değişir;
    sergiden önce öğrenciler kaynağı açıp kontrol etmeli. */
+/* Vaka numaraları: tablet ziyaretçiye yalnız numarayı (Deniz'de şişe harfini) gösterir;
+   görevli bu tabloya bakıp numuneyi hazırlar. Görevli yönergelerinde de aynı tablo var. */
+const VAKA_NO = {
+  pomza: '1', mermer: '2', kromit: '3', bor: '4', luletasi: '5',
+  cay: '6', findik: '7', gul: '8', pamuk: '9', incir: '10',
+  ege: 'A', karadeniz: 'B', akdeniz: 'C', marmara: 'D',
+};
+
 const NUMUNELER = [
   /* ---------- YER ALTI ---------- */
   { id: 'mermer', birim: 'yeralti', ad: 'Mermer', em: '🏛️', bilimsel: 'Kalsit',
@@ -397,7 +414,7 @@ const NUMUNELER = [
 
   /* ---------- TOPRAK ---------- */
   { id: 'findik', birim: 'toprak', ad: 'Fındık', em: '🌰', bilimsel: 'Corylus avellana',
-    beklenen: { mikroskop: ['İnce zar', 'Hücreli doku'], koku: ['Kuruyemiş'], dokunma: ['Sert kabuk'] },
+    beklenen: { mikroskop: ['Kahverengi zar ya da kıvrık parçalar', 'Açık zeminde küçük noktalar'], koku: ['Kuruyemiş'], dokunma: ['Sert kabuk'] },
     kartlar: {
       memleket: 'Ordu, Giresun ve Karadeniz kıyıları. Üretimin yaklaşık %98\'i Karadeniz\'de.',
       dunya: 'Dünya fındık üretiminin yıllara göre yaklaşık %65-70\'i Türkiye\'den. 2025\'te 122 ülkeye fındık satıldı.',
@@ -406,12 +423,12 @@ const NUMUNELER = [
     harita: { baslik: 'En çok fındık sattığımız ülkeler', merkez: 'Ordu · Giresun', noktalar: ['Almanya', 'İtalya', 'Fransa'] },
     konusma: 'Ben fındığım! Dünyadaki fındığın üçte ikisine yakını Karadeniz\'den çıkar. Ordu benim memleketim.',
     sorular: [
-      { t: 'bilim', s: 'Mikroskopta ne gördüm?', c: 'İki şey: kabuğumun altında beni saran ince, kahverengi zarı ve içimin hücrelerini. İç hücrelerim yağla doludur; fındığın yarıdan fazlası yağdır.' },
+      { t: 'bilim', s: 'Mikroskopta ne gördüm?', c: 'İki şey: kabuğumun altında beni saran ince, kahverengi zarımı ve içimden çıkan minik yağ damlacıklarını. Fındığın yarıdan fazlası yağdır.' },
       { t: 'yerli', s: 'Ham fındık yerine neden krema satmalıyız?', c: 'Bir kavanoz kremada fındık az, emek ve marka çok. Beni işleyip kendi markamızla satarsak aynı fındık çok daha fazla kazandırır.' },
       { t: 'ilginc', s: 'Ne zaman toplanırsın?', c: 'Yaz sonunda, çoğunlukla ağustos ayında. Karadeniz\'in dik yamaçlarında çoğu zaman elle toplanırım.' },
     ] },
   { id: 'incir', birim: 'toprak', ad: 'Kuru İncir', em: '🟤', bilimsel: 'Ficus carica',
-    beklenen: { mikroskop: ['Hücreli doku'], koku: ['Meyvemsi'], dokunma: ['Yumuşak ve yapışkan'] },
+    beklenen: { mikroskop: ['Kırmızı ya da sarı, parlak yüzey'], koku: ['Meyvemsi'], dokunma: ['Yumuşak ve yapışkan'] },
     kartlar: {
       memleket: 'Aydın (Germencik, Nazilli, İncirliova) ve İzmir.',
       dunya: 'Türkiye kuru incir üretiminde ve ihracatında dünya lideri. Dünya kuru incirinin yaklaşık yarısı bizden.',
@@ -425,7 +442,7 @@ const NUMUNELER = [
       { t: 'ilginc', s: 'Seni en çok kim yiyor?', c: 'Ürettiğimiz kuru incirin büyük kısmı yurt dışına gidiyor. En büyük alıcı ABD.' },
     ] },
   { id: 'pamuk', birim: 'toprak', ad: 'Pamuk', em: '☁️', bilimsel: 'Gossypium hirsutum',
-    beklenen: { mikroskop: ['Lifler'], koku: ['Kokusuz'], dokunma: ['Yumuşak ve kabarık'] },
+    beklenen: { mikroskop: ['İplik gibi lifler'], koku: ['Kokusuz'], dokunma: ['Yumuşak ve kabarık'] },
     kartlar: {
       memleket: 'Şanlıurfa (üretimin yaklaşık %40\'ı), Aydın, Hatay, Diyarbakır, Adana ve İzmir.',
       dunya: 'Türkiye lif pamuk üretiminde dünyada 7., dekar başına verimde 3. sırada (2024/25 sezonu).',
@@ -434,12 +451,12 @@ const NUMUNELER = [
     harita: { baslik: 'Tarladan tişörte', merkez: 'Şanlıurfa', noktalar: ['Kütlü pamuk', 'Lif', 'İplik', 'Kumaş', 'Tişört'] },
     konusma: 'Ben pamuğum, tarlaların beyaz altınıyım. Tohumumu saran yumuşacık liflerden ipliğe, iplikten giydiğin tişörte dönüşürüm.',
     sorular: [
-      { t: 'bilim', s: 'Mikroskopta gördüğüm lifler ne?', c: 'Her lifim, tohumumun kabuğundan uzayan tek bir hücre. Mikroskopta yassı, kıvrımlı şeritler gibi görünürüm.' },
+      { t: 'bilim', s: 'Mikroskopta gördüğüm lifler ne?', c: 'Her lifim, tohumumun kabuğundan uzayan tek bir hücre. Bu ince lifler birbirine dolanınca iplik olur.' },
       { t: 'yerli', s: 'Pamuk üretip neden bir de dışarıdan alıyoruz?', c: 'Tekstil ve hazır giyim sanayimiz çok büyük, ürettiğimiz pamuk fabrikalara yetmiyor. Çiftçi daha çok pamuk ekerse o para ülkede kalır.' },
       { t: 'ilginc', s: 'Neden "beyaz altın" deniyor?', c: 'Çünkü çiftçiye, iplik, kumaş ve giyim fabrikalarına iş ve kazanç sağlıyorum. Şanlıurfa\'da hasadım eylül ve ekimde yapılır.' },
     ] },
   { id: 'cay', birim: 'toprak', ad: 'Çay', em: '🍵', bilimsel: 'Camellia sinensis',
-    beklenen: { mikroskop: ['Hücreli doku'], koku: ['Yaprak / ot'], dokunma: ['Kuru ve kırılgan'] },
+    beklenen: { mikroskop: ['Kahverengi zar ya da kıvrık parçalar'], koku: ['Yaprak / ot'], dokunma: ['Kuru ve kırılgan'] },
     kartlar: {
       memleket: 'Rize, Trabzon, Artvin, Giresun ve Ordu. Yaş çayın yaklaşık üçte ikisi Rize\'den.',
       dunya: 'Türkiye çay üretiminde dünyada ilk beşte, verimde birinci. Kişi başına çay tüketiminde de dünya birincisiyiz.',
@@ -448,12 +465,12 @@ const NUMUNELER = [
     harita: { baslik: 'Yapraktan bardağa', merkez: 'Rize', noktalar: ['Yaş yaprak', 'Soldurma', 'Kıvırma', 'Mayalanma', 'Kurutma'] },
     konusma: 'Ben Rize çayıyım. Karadeniz\'in bol yağmuru beni yeşertir. Kişi başına en çok çay içilen ülke Türkiye!',
     sorular: [
-      { t: 'bilim', s: 'Mikroskopta ne gördüm?', c: 'Yaprağımın hücrelerini. Yaprağın alt yüzünde bitkinin gaz alıp verdiği minik gözenekler de vardır.' },
+      { t: 'bilim', s: 'Mikroskopta ne gördüm?', c: 'Kurutulmuş, kıvrılmış yapraklarımı. Fabrikada yapraklarım kıvrılıp mayalanınca bu koyu rengi alır.' },
       { t: 'yerli', s: 'Çayımızı neden az ihraç ediyoruz?', c: 'Ürettiğimiz çayın neredeyse hepsini kendimiz içiyoruz! Çay ihracatında dünyada ilk yirmi beşte bile değiliz. Kendi markamızla dünyaya açılmak büyük bir fırsat.' },
       { t: 'ilginc', s: 'Çay Rize\'ye ne zaman geldi?', c: 'Rize\'de çay tarımı 1924\'te çıkarılan bir kanunla başladı. Bugün bazı yerlerin adı bile çaydan gelir: Çaykara, Çayeli.' },
     ] },
   { id: 'gul', birim: 'toprak', ad: 'Yağ Gülü', em: '🌹', bilimsel: 'Rosa damascena',
-    beklenen: { mikroskop: ['Hücreli doku', 'İnce zar'], koku: ['Çiçeksi'], dokunma: ['Kuru ve kırılgan'] },
+    beklenen: { mikroskop: ['Kırmızı ya da sarı, parlak yüzey'], koku: ['Çiçeksi'], dokunma: ['Kuru ve kırılgan'] },
     kartlar: {
       memleket: 'Isparta ve çevresi (Burdur, Afyon, Denizli).',
       dunya: 'Dünya gül yağı üretiminin yaklaşık %65\'i Isparta\'dan. Türkiye ve Bulgaristan dünyanın iki büyük yağ gülü üreticisi.',
@@ -462,7 +479,7 @@ const NUMUNELER = [
     harita: { baslik: 'Gül yağının gittiği ülkeler', merkez: 'Isparta', noktalar: ['Fransa', 'İngiltere', 'ABD', 'Hindistan', 'Japonya'] },
     konusma: 'Ben Isparta\'nın yağ gülüyüm. Dünyadaki gül yağının yaklaşık üçte ikisi Isparta\'dan çıkar ve parfümlere girer.',
     sorular: [
-      { t: 'bilim', s: 'Mikroskopta ne gördüm?', c: 'Taç yaprağımın hücrelerini. Rengim ve kokum bu hücrelerde saklı.' },
+      { t: 'bilim', s: 'Mikroskopta ne gördüm?', c: 'Taç yaprağımın yüzeyini. Yaprağımın yüzeyindeki minik çıkıntılar ona kadife gibi parlak bir görünüm verir; rengim ve kokum bu hücrelerde saklı.' },
       { t: 'yerli', s: 'Gül yağı neden bu kadar pahalı?', c: 'Bir kilo gül yağı için 3-4 ton gül yaprağını sabah erkenden elle toplamak gerekiyor. Emek ve zaman çok, yağ az.' },
       { t: 'ilginc', s: 'Neden sabah erken toplanıyorsun?', c: 'Güneş yükseldikçe kokum azalır. Bu yüzden çiçeklerim sabah erken toplanır.' },
     ] },
@@ -602,22 +619,32 @@ const FILM_VERI = {
     zincir: [['⛏️', 'Krom cevheri'], ['🔥', 'Ferrokrom'], ['🥄', 'Paslanmaz çelik']],
     hayat: [['🍲', 'Tencere'], ['🍴', 'Çatal, bıçak'], ['🚰', 'Lavabo'], ['✨', 'Krom kaplama']] },
   findik: { yerler: ['Ordu', 'Giresun'], ihracat: true,
+    mik: [['img/mik-findik-zar.jpg', 'Zarım'], ['img/mik-findik-ic.jpg', 'İçim']],
+    mikMetin: 'Soldaki turuncu-kahverengi katman, beni saran ince zarım. Sağdaki minik noktalar içimden çıkan yağ damlacıkları.',
     sayi: { tip: 'yuzde', deger: 65, etiket: 'Dünya fındığının yıllara göre %65-70\'i' },
     zincir: [['🌳', 'Fındık bahçesi'], ['🌰', 'Kabuklu fındık'], ['🏭', 'Kavurma, ezme'], ['🍫', 'Krema, çikolata']],
     hayat: [['🍫', 'Çikolata'], ['🥞', 'Fındık kreması'], ['🍪', 'Gofret'], ['🎂', 'Pasta']] },
   incir: { yerler: ['Aydın', 'İzmir'], ihracat: true,
+    mik: [['img/mik-incir-ic.jpg', 'İçim'], ['img/mik-incir-dis.jpg', 'Kabuğum']],
+    mikMetin: 'Solda içim var: parlak ve yapışkan, çünkü içim şekerle dolu. Sağda kabuğum: sarı ve tanecikli.',
     sayi: { tip: 'yuzde', deger: 50, etiket: 'Dünya kuru incirinin yaklaşık yarısı' },
     zincir: [['🌳', 'İncir ağacı'], ['☀️', 'Güneşte kurutma'], ['🏷️', 'Coğrafi işaretli paket']],
     hayat: [['🥣', 'Kahvaltı'], ['🍮', 'Tatlı'], ['🥗', 'Müsli'], ['🍫', 'Meyve barı']] },
   pamuk: { yerler: ['Şanlıurfa', 'Aydın', 'Hatay', 'Diyarbakır', 'Adana'], ihracat: false,
+    mik: [['img/mik-pamuk.jpg', 'Liflerim']],
+    mikMetin: 'Mikroskopta gördüğün bu ince çizgiler benim liflerim. Her biri tek bir hücre; birbirine dolanınca ipliğe dönüşürler.',
     sayi: { tip: 'sira', deger: 7, etiket: 'Lif pamuk üretiminde dünyada 7. sıradayız' },
     zincir: [['🌱', 'Kütlü pamuk'], ['☁️', 'Lif'], ['🧵', 'İplik'], ['🧶', 'Kumaş'], ['👕', 'Tişört']],
     hayat: [['👕', 'Tişört'], ['👖', 'Kot'], ['🛁', 'Havlu'], ['🛏️', 'Çarşaf']] },
   cay: { yerler: ['Rize', 'Trabzon', 'Artvin'], ihracat: false,
+    mik: [['img/mik-cay.jpg', 'Kıvrılmış yapraklarım']],
+    mikMetin: 'Bunlar kurutulmuş, kıvrılmış yapraklarım. Fabrikada kıvrılıp mayalanınca bu koyu rengi alırım.',
     sayi: { tip: 'sira', deger: 1, etiket: 'Kişi başına çay tüketiminde dünya birincisiyiz' },
     zincir: [['🌿', 'Yaş yaprak'], ['🍃', 'Soldurma'], ['🌀', 'Kıvırma'], ['🟤', 'Mayalanma'], ['🍵', 'Kuru çay']],
     hayat: [['🍵', 'Kahvaltı'], ['🫖', 'Demlik'], ['☕', 'Misafir ikramı']] },
   gul: { yerler: ['Isparta', 'Burdur', 'Afyonkarahisar', 'Denizli'], ihracat: true,
+    mik: [['img/mik-gul.jpg', 'Taç yaprağım']],
+    mikMetin: 'Bu kırmızı yüzey benim taç yaprağım. Yüzeyimdeki minik çıkıntılar bana kadife gibi bir parlaklık verir.',
     sayi: { tip: 'yuzde', deger: 65, etiket: 'Dünya gül yağı üretiminin yaklaşık %65\'i' },
     zincir: [['🌹', 'Gül bahçesi'], ['🧺', 'Sabah hasadı'], ['⚗️', 'Damıtma'], ['💧', 'Gül yağı']],
     hayat: [['🧴', 'Parfüm'], ['🧼', 'Sabun, krem'], ['🍬', 'Lokum'], ['💧', 'Gül suyu']] },
@@ -676,6 +703,21 @@ const Sahne = {
       <text x="800" y="400" font-size="250" text-anchor="middle" dominant-baseline="central" class="f-pop f-yuz" ${gecikme(.25)}>${n.em}</text>
       <text x="800" y="735" font-size="104" font-weight="900" text-anchor="middle" fill="#fff" class="f-yuksel" ${gecikme(.5)}>${kac(n.ad)}</text>
       <text x="800" y="800" font-size="42" text-anchor="middle" fill="#9fb3bd" class="f-yuksel" ${gecikme(.8)}>${kac(n.bilimsel)}</text>`;
+  },
+
+  mikroskop(n, f, renk) {
+    const k = f.mik.length, w = k === 1 ? 1180 : 690, h = k === 1 ? 640 : 520, ara = 40;
+    const bx = (FW - (k * w + (k - 1) * ara)) / 2, by = k === 1 ? 140 : 170;
+    const resimler = f.mik.map(([src, ad], i) => {
+      const x = bx + i * (w + ara), id = `mk${i}`;
+      return `<g class="f-pop" ${gecikme(0.3 + i * 0.6)}>
+          <clipPath id="${id}"><rect x="${x}" y="${by}" width="${w}" height="${h}" rx="34"/></clipPath>
+          <g clip-path="url(#${id})"><image href="${src}" x="${x}" y="${by}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" class="f-kb"/></g>
+          <rect x="${x}" y="${by}" width="${w}" height="${h}" rx="34" fill="none" stroke="${renk}" stroke-width="8"/>
+          <rect x="${x + 24}" y="${by + h - 84}" width="${ad.length * 24 + 56}" height="60" rx="30" fill="#0f1a20" opacity=".85"/>
+          <text x="${x + 52}" y="${by + h - 42}" font-size="36" font-weight="800" fill="#fff">${kac(ad)}</text></g>`;
+    }).join('');
+    return `${Sahne.baslik('🔬 Mikroskopta ben', renk)}${resimler}`;
   },
 
   harita(n, f, renk, baslik) {
@@ -807,6 +849,7 @@ function VakaFilmi(kap, n, ops = {}) {
   const B = KART_BASLIK[n.birim] || KART_BASLIK.genel;
   const sahneler = [
     { kim: n.ad, metin: n.konusma, ciz: () => Sahne.tanisma(n, renk) },
+    f.mik && { kim: '🔬 Mikroskopta ben', metin: f.mikMetin, ciz: () => Sahne.mikroskop(n, f, renk) },
     { kim: B[0], metin: n.kartlar.memleket, ciz: () => Sahne.harita(n, f, renk, B[0]) },
     f.sayi && { kim: B[1], metin: n.kartlar.dunya, ciz: () => Sahne.sayi(n, f, renk, B[1]) },
     f.zincir && { kim: B[2], metin: n.kartlar.hamdan, ciz: () => Sahne.zincir(n, f, renk, B[2]) },
@@ -1089,12 +1132,12 @@ function Tablet(root) {
       case 'bekleme':
         kok.innerHTML = ust() + `<div class="bekleme" data-e="dokun">
           <div class="lup">🔍</div><h1>Numune <span>X</span></h1><p class="alt">${AYARLAR.altBaslik}</p>
-          <div class="cagri">Bir vaka kartı çek, ekrana dokun</div>
+          <div class="cagri">Ekrana dokun, vakanı al</div>
           ${miniSkor()}</div>`;
         return bagla();
 
       case 'birim':
-        g = baslik('Vaka kartındaki birim hangisi?', 'Kartın üstündeki simgeye bak ve aynısına dokun.')
+        g = baslik('Hangi laboratuvardasın?', 'Önündeki masanın simgesine dokun.')
           + izgara(3, Object.entries(BIRIMLER).map(([k, b]) => `
             <button class="birim-kart" style="--c:${b.renk}" data-birim="${k}"><span class="em">${b.ikon}</span><b>${b.ad}</b><span class="k">${b.kisa}</span></button>`).join(''))
           + `<div class="alt-sira"><button class="ikincil" data-e="iptal">Vazgeç</button></div>`;
@@ -1114,8 +1157,10 @@ function Tablet(root) {
 
       case 'hikaye': {
         const B = BIRIMLER[d.birim];
-        g = `<div class="orta hikaye"><div class="em">${B.ikon}</div>
-          <p>Dedektif <b>${kac(d.ad)}</b>, ${B.hikaye}</p>
+        const etiket = d.birim === 'deniz' ? 'Şişe' : 'Vaka';
+        g = `<div class="orta hikaye"><div class="vaka-no" style="--c:${B.renk}"><span>🎲 Sana düşen</span><b data-zar>${etiket} ?</b>
+            <small>Görevliye söyle; numuneni o hazırlasın.</small></div>
+          <p>Dedektif <b>${kac(d.ad)}</b>, ${B.hikaye.charAt(0).toLocaleLowerCase('tr') + B.hikaye.slice(1)}</p>
           <div class="zaman-cubugu"><i style="animation-duration:${AYARLAR.hikayeSn}s"></i></div></div>
           <div class="alt-sira"><button class="buyuk" data-e="testBasla">Hadi başlayalım</button></div>`;
         break;
@@ -1189,7 +1234,7 @@ function Tablet(root) {
             <div class="kart puanlar">${s.kalemler.map(k => `<div><span>${k[0]}</span><b>+${k[1]}</b></div>`).join('')}
               <div class="top"><span>Toplam puanın</span><span>${o.puan}</span></div></div>
             <div class="rozet"><div class="r">${rutbe(o) === 'Komiser' ? '🎖️' : '⭐'} ${rutbe(o)}</div>
-              <small>Görevliye göster: sana <b>${rutbe(o)}</b> kartını versin. Fındığını almayı unutma!</small></div>
+              <small>Tebrikler <b>${rutbe(o)}</b>! Fındığını almayı unutma.</small></div>
             ${kalan.length ? `<p class="t-aciklama">Komiser olmak için kalan birimler: <b class="vurgu-yazi">${kalan.map(k => BIRIMLER[k].ikon + ' ' + BIRIMLER[k].ad).join(', ')}</b>. İstersen sonra aynı adla tekrar gel.</p>` : ''}
           </div><div class="sag"><h3>🏆 Skor tablosu</h3>${miniSkor(o.ad, 8)}</div></div>
           <div class="alt-sira"><button class="buyuk" data-e="bitir">Vakayı kapat</button></div>`;
@@ -1199,6 +1244,14 @@ function Tablet(root) {
     if (d.film) { d.film.durdur(); d.film = null; }
     kok.innerHTML = ust() + `<div class="t-govde">${g}</div>`;
     bagla();
+    const zarEl = kok.querySelector('[data-zar]');
+    if (zarEl && d.vaka) {
+      const etiket = d.birim === 'deniz' ? 'Şişe' : 'Vaka';
+      const adaylar = NUMUNELER.filter(n => n.birim === d.birim).map(n => VAKA_NO[n.id]);
+      let k = 0;
+      const don = setInterval(() => { zarEl.textContent = `${etiket} ${adaylar[k++ % adaylar.length]}`; }, 90);
+      setTimeout(() => { clearInterval(don); zarEl.textContent = `${etiket} ${d.vaka.no}`; zarEl.classList.add('dur'); }, 1300);
+    }
     const filmKap = kok.querySelector('[data-film]');
     if (filmKap) {
       Ses.sus();
@@ -1368,9 +1421,20 @@ function Tablet(root) {
     uzun.onpointerup = uzun.onpointerleave = uzun.onpointercancel = () => clearTimeout(basili);
   }
 
+  // Birimdeki numunelerden birini rastgele seçer; aynı birimde bir önceki vakayla aynısını vermez.
+  function vakaSec(birim) {
+    const adaylar = NUMUNELER.filter(n => n.birim === birim);
+    const son = Ayar.oku('son_' + birim, null);
+    const secenek = adaylar.length > 1 ? adaylar.filter(n => n.id !== son) : adaylar;
+    const n = secenek[Math.floor(Math.random() * secenek.length)];
+    Ayar.yaz('son_' + birim, n.id);
+    return { id: n.id, no: VAKA_NO[n.id] };
+  }
+
   function adTamam() {
     if (d.ad.trim().length < 2) return;
     d.ad = d.ad.trim();
+    d.vaka = vakaSec(d.birim);
     git('hikaye');
   }
 

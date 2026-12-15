@@ -1,6 +1,6 @@
 // Numune X — çevrimdışı çalışma
 // Uygulamayı güncelleyince SURUM değerini değiştir; tabletler bir sonraki açılışta yeni sürümü alır.
-const SURUM = 'numunex-v11';
+const SURUM = 'numunex-v12';
 const DOSYALAR = [
   './',
   './index.html',
@@ -8,6 +8,14 @@ const DOSYALAR = [
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
+  // Toprak istasyonu mikroskop fotoğrafları (vaka filmi)
+  './img/mik-pamuk.jpg',
+  './img/mik-findik-zar.jpg',
+  './img/mik-findik-ic.jpg',
+  './img/mik-cay.jpg',
+  './img/mik-incir-ic.jpg',
+  './img/mik-incir-dis.jpg',
+  './img/mik-gul.jpg',
 ];
 
 self.addEventListener('install', e => {

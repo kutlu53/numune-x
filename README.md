@@ -38,3 +38,8 @@ npx serve .        # ya da: python -m http.server 8000
 2. Menü → **Ana ekrana ekle**. Uygulama tam ekran açılır, bir kez açıldıktan sonra internetsiz de çalışır.
 3. Ayarlar → Güvenlik → **Uygulama sabitleme** açılır, uygulama sabitlenir. Böylece ziyaretçi uygulamadan çıkamaz.
 4. İsteğe bağlı: Bir TV ya da dizüstü bulunursa Android'in ekran yansıtma özelliğiyle tablet görüntüsü bekleyenlere gösterilebilir.
+
+
+## Vaka numarası (kartsız)
+
+Ziyaretçi adını yazınca tablet birimdeki numunelerden birini rastgele seçer ve yalnız numarasını gösterir (Deniz'de şişe harfini). Görevli `VAKA_NO` tablosuna bakıp numuneyi hazırlar: 1 pomza, 2 mermer, 3 kromit, 4 bor, 5 lületaşı · 6 çay, 7 fındık, 8 gül, 9 pamuk, 10 incir · Şişe A Ege, B Karadeniz, C Akdeniz, D Marmara. Aynı birimde bir önceki vakayla aynı numune gelmez.
