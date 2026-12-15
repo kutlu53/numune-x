@@ -263,7 +263,7 @@ const AD_HAYVAN = ['Baykuş', 'Tilki', 'Kartal', 'Vaşak', 'Şahin', 'Yunus', 'K
    ===================================================================== */
 const BIRIMLER = {
   yeralti: { ad: 'Yer Altı', ikon: '⛏️', renk: 'var(--yeralti)', kisa: 'Taşlar ve madenler',
-    hikaye: 'Kazı alanından kimliği belirsiz bir taş geldi. Etiketi kaybolmuş. Rengine, ağırlığına, tırnağına ve suya verdiği tepkiye bakarak bu numunenin kim olduğunu bul.' },
+    hikaye: 'Kazı alanından kimliği belirsiz bir taş geldi. Etiketi kaybolmuş. Rengine, ağırlığına, yüzeyine ve suya verdiği tepkiye bakarak bu numunenin kim olduğunu bul.' },
   toprak:  { ad: 'Toprak',   ikon: '🌱', renk: 'var(--toprak)',  kisa: 'Tarım ve doğal lifler',
     hikaye: 'Gizemli bir numune laboratuvara ulaştı ama onu görmene izin yok! Mikroskop, koku ve dokunma ipuçlarıyla ne olduğunu çöz.' },
   deniz:   { ad: 'Deniz',    ikon: '🌊', renk: 'var(--deniz)',   kisa: 'Mavi Vatan suları',
@@ -273,23 +273,23 @@ const BIRIMLER = {
 const TESTLER = {
   yeralti: [
     { id: 'gorunus', ad: 'Görünüş', tip: 'secim',
-      nasil: 'Numuneye dikkatle bak. Tüpün içindeyse kapağını açma, dışından bak.',
+      nasil: 'Numuneye dikkatle bak. Kutudaysa kapağını görevli açar; toza dokunma, yalnızca bak.',
       soru: 'Numune nasıl görünüyor?',
-      secenekler: ['Toz', 'Açık renkli taş', 'Siyah taş'] },
-    // Toz numunede (bor) öbür testler yapılmaz. Tırnakla çizilen taş (lületaşı) suya konmaz.
-    { id: 'agirlik', ad: 'Ağırlık', tip: 'secim', kisaModdaAtla: true, atla: s => s.gorunus === 'Toz',
+      secenekler: ['Toz', 'Açık renkli taş', 'Koyu renkli taş'] },
+    // Toz numunede (bor) öbür testler yapılmaz. Hafif ve düzgün taş (lületaşı) su emer, suya konmaz.
+    { id: 'agirlik', ad: 'Ağırlık', tip: 'secim', atla: s => s.gorunus === 'Toz',
       nasil: 'Taşı avucuna al ve tart. Masadaki öbür taşlarla karşılaştırabilirsin.',
       soru: 'Taş elinde nasıl?',
       secenekler: ['Çok hafif', 'Ağır'] },
-    { id: 'sertlik', ad: 'Sertlik', tip: 'secim', atla: s => s.gorunus === 'Toz',
-      nasil: 'Taşın düz yüzünü tırnağınla çizmeye çalış. Sonra parmağınla sil: iz kaldı mı? Ufalanan toz çizik sayılmaz.',
-      soru: 'Tırnağın taşı çizdi mi?',
-      secenekler: ['Tırnak çizdi', 'Tırnak çizemedi'] },
-    { id: 'batarTahmin', ad: 'Tahmin', tip: 'secim', puansiz: true, atla: s => s.gorunus === 'Toz' || s.sertlik === 'Tırnak çizdi',
+    { id: 'yuzey', ad: 'Yüzey', tip: 'secim', atla: s => s.gorunus === 'Toz',
+      nasil: 'Parmak ucunu taşın üstünde gezdir ve yakından bak. Minik delikler görüyor musun?',
+      soru: 'Taşın yüzeyi nasıl?',
+      secenekler: ['Pürüzlü, zımpara gibi', 'Düzgün, tebeşir gibi'] },
+    { id: 'batarTahmin', ad: 'Tahmin', tip: 'secim', puansiz: true, kisaModdaAtla: true, atla: s => s.gorunus === 'Toz' || (s.agirlik === 'Çok hafif' && s.yuzey === 'Düzgün, tebeşir gibi'),
       nasil: 'Suya koymadan önce tahmin et.',
       soru: 'Sence bu taş suda batar mı, yüzer mi?',
       secenekler: ['Batar', 'Yüzer'] },
-    { id: 'su', ad: 'Su testi', tip: 'secim', atla: s => s.gorunus === 'Toz' || s.sertlik === 'Tırnak çizdi',
+    { id: 'su', ad: 'Su testi', tip: 'secim', atla: s => s.gorunus === 'Toz' || (s.agirlik === 'Çok hafif' && s.yuzey === 'Düzgün, tebeşir gibi'),
       nasil: 'Taşı su kabına yavaşça bırak ve 10 saniye izle. Sonra görevli taşı sudan alıp kurulasın.',
       soru: 'Ne oldu?',
       secenekler: ['Battı', 'Yüzdü'] },
@@ -340,7 +340,7 @@ const VAKA_NO = {
 const NUMUNELER = [
   /* ---------- YER ALTI ---------- */
   { id: 'mermer', birim: 'yeralti', ad: 'Mermer', em: '🏛️', bilimsel: 'Kalsit',
-    beklenen: { gorunus: ['Açık renkli taş'], agirlik: ['Ağır'], sertlik: ['Tırnak çizemedi'], su: ['Battı'] },
+    beklenen: { gorunus: ['Açık renkli taş'], agirlik: ['Ağır'], yuzey: ['Düzgün, tebeşir gibi'], su: ['Battı'] },
     kartlar: {
       memleket: 'Afyonkarahisar başta olmak üzere Muğla, Balıkesir ve Denizli.',
       dunya: 'Dünya doğal taş rezervinin yaklaşık %40\'ı Türkiye\'de. Ülkemizde 650 çeşit renk ve desende mermer var.',
@@ -368,7 +368,7 @@ const NUMUNELER = [
       { t: 'ilginc', s: 'En çok nerede kullanılıyorsun?', c: 'Dünyada kullanılan borun neredeyse yarısı cam yapımına gidiyor. Evindeki ısıya dayanıklı cam kaplarda ben varım.' },
     ] },
   { id: 'luletasi', birim: 'yeralti', ad: 'Lületaşı', em: '🤍', bilimsel: 'Sepiyolit',
-    beklenen: { gorunus: ['Açık renkli taş'], agirlik: ['Çok hafif'], sertlik: ['Tırnak çizdi'] },
+    beklenen: { gorunus: ['Açık renkli taş'], agirlik: ['Çok hafif'], yuzey: ['Düzgün, tebeşir gibi'] },
     kartlar: {
       memleket: 'Eskişehir. En zengin yataklar Mihalıççık çevresinde.',
       dunya: 'Dünyanın en kaliteli lületaşı Eskişehir\'de çıkar. "Eskişehir Lületaşı" coğrafi işaretle tescilli.',
@@ -377,12 +377,12 @@ const NUMUNELER = [
     harita: { baslik: 'İşlenmiş lületaşının gittiği ülkeler', merkez: 'Eskişehir', noktalar: ['Çin', 'İngiltere', 'Hollanda', 'Danimarka', 'Almanya'] },
     konusma: 'Ben lületaşıyım, Eskişehir\'in beyaz altını. Beni ham satmak yasak: dünyaya ancak ustaların elinden sanat eseri olarak çıkabilirim.',
     sorular: [
-      { t: 'bilim', s: 'Tırnak seni nasıl çizebildi?', c: 'Çok yumuşağım, sertliğim 2 civarında. Ustalar beni bu yüzden kolayca oyabilir.' },
+      { t: 'bilim', s: 'Seni neden suya koymadık?', c: 'Sünger gibi su emerim. Islanınca yumuşar, dağılabilirim. Ustalar beni de tam bu yüzden ıslatıp kolayca oyar.' },
       { t: 'yerli', s: 'Seni ham satmak neden yasak?', c: 'Yaklaşık üç yüz yıl boyunca ham lületaşı Viyana\'ya gitti, orada işlenip pahalıya satıldı. 1972\'den beri yalnızca işlenmiş lületaşı satılıyor, emeğin değeri bizde kalıyor.' },
       { t: 'ilginc', s: 'Neden bu kadar hafifsin?', c: 'İçim gözle görülmeyen minik boşluklarla dolu. Bu yüzden elinde bir taştan çok daha hafif hissedersin. Bazı dillerde adım "deniz köpüğü" anlamına gelir.' },
     ] },
   { id: 'pomza', birim: 'yeralti', ad: 'Pomza', em: '🌋', bilimsel: 'Volkanik cam köpüğü',
-    beklenen: { gorunus: ['Açık renkli taş'], agirlik: ['Çok hafif'], sertlik: ['Tırnak çizemedi'], su: ['Yüzdü'] },
+    beklenen: { gorunus: ['Açık renkli taş'], agirlik: ['Çok hafif'], yuzey: ['Pürüzlü, zımpara gibi'], su: ['Yüzdü'] },
     kartlar: {
       memleket: 'Nevşehir, Kayseri ve Bitlis başta olmak üzere volkanik bölgeler. "Nevşehir Pomzası" 2022\'de menşe adıyla tescillendi.',
       dunya: 'Türkiye dünyanın en büyük pomza rezervlerinden birine sahip; bazı kaynaklara göre dünya rezervinin yarısına yakını burada. 45\'ten fazla ülkeye satılıyor.',
@@ -397,7 +397,7 @@ const NUMUNELER = [
     ] },
 
   { id: 'kromit', birim: 'yeralti', ad: 'Krom (Kromit)', em: '⚫', bilimsel: 'Kromit, kromun cevheri',
-    beklenen: { gorunus: ['Siyah taş'], agirlik: ['Ağır'], sertlik: ['Tırnak çizemedi'], su: ['Battı'] },
+    beklenen: { gorunus: ['Koyu renkli taş'], agirlik: ['Ağır'], yuzey: ['Pürüzlü, zımpara gibi', 'Düzgün, tebeşir gibi'], su: ['Battı'] },
     kartlar: {
       memleket: 'Elazığ (Guleman), Muğla (Fethiye, Köyceğiz) ve başka iller.',
       dunya: 'Türkiye krom rezervinde dünyada 6. sırada. 2025\'te 7,8 milyon ton krom cevheri üretildi.',
