@@ -148,6 +148,10 @@
   .final .em { font-size: 5em; line-height: 1; }
   .final h2 { font-size: 2.2em; margin: 0; }
   .final p { font-size: 1.3em; line-height: 1.55; min-height: 7em; margin: 0; }
+  .hukum { background: radial-gradient(circle, color-mix(in srgb, var(--b) 25%, transparent), transparent 70%); }
+  .hukum .damga { border-color: var(--b); color: var(--b); font-size: 1.1em; animation: damgaVur .5s ease-out both; }
+  .hukum p { min-height: 0; }
+  @keyframes damgaVur { from { transform: rotate(-6deg) scale(2.4); opacity: 0; } to { transform: rotate(-6deg) scale(1); opacity: 1; } }
 
   /* Puan */
   .puan-ust { flex: 1; min-height: 0; display: grid; gap: 1.2em; align-content: start; }
@@ -262,8 +266,8 @@ const AD_HAYVAN = ['Baykuş', 'Tilki', 'Kartal', 'Vaşak', 'Şahin', 'Yunus', 'K
    öğrenciler kontrol edip kendi cümleleriyle yeniden yazabilir.
    ===================================================================== */
 const BIRIMLER = {
-  yeralti: { ad: 'Yer Altı', ikon: '⛏️', renk: 'var(--yeralti)', kisa: 'Taşlar ve madenler',
-    hikaye: 'Kazı alanından kimliği belirsiz bir taş geldi. Etiketi kaybolmuş. Rengine, ağırlığına, yüzeyine ve suya verdiği tepkiye bakarak bu numunenin kim olduğunu bul.' },
+  yeralti: { ad: 'Yer Altı', ikon: '⛏️', renk: 'var(--yeralti)', kisa: 'Taşlar ve madenler', onceSupheli: true,
+    hikaye: 'Kazı alanından etiketi kaybolmuş bir numune geldi. Belki onu görür görmez tanırsın. Ama dedektif tahminle değil kanıtla konuşur: önce şüphelini söyle, sonra testlerle kanıtla.' },
   toprak:  { ad: 'Toprak',   ikon: '🌱', renk: 'var(--toprak)',  kisa: 'Tarım ve doğal lifler',
     hikaye: 'Gizemli bir numune laboratuvara ulaştı ama onu görmene izin yok! Mikroskop, koku ve dokunma ipuçlarıyla ne olduğunu çöz.' },
   deniz:   { ad: 'Deniz',    ikon: '🌊', renk: 'var(--deniz)',   kisa: 'Mavi Vatan suları',
@@ -1101,6 +1105,9 @@ function Tablet(root) {
   const kisaMod = () => Ayar.oku('kisa', false);
   const testler = () => TESTLER[d.birim].filter(t => !(kisaMod() && t.kisaModdaAtla) && !(t.atla && t.atla(d.sonuc)));
   const tahminVar = () => d.birim !== 'deniz';    // Deniz'de tahmin ölçümden önce yapılır
+  // Yer Altı'nda numune görülerek tanınabilir: şüpheli testlerden önce seçilir, testler kanıt olur.
+  const onceSupheli = () => !!(d.birim && BIRIMLER[d.birim].onceSupheli);
+  const ilkAdim = () => onceSupheli() ? 'supheli' : 'test';
   function git(adim) { d.adim = adim; ciz(); }
 
   /* ---------- çizim ---------- */
@@ -1168,7 +1175,9 @@ function Tablet(root) {
 
       case 'test': {
         const t = testler()[d.i];
-        g = ilerleme() + baslik(`${d.i + 1}. ${t.ad}`, t.nasil);
+        const kanitNo = testler().slice(0, d.i + 1).filter(x => !x.puansiz).length;
+        const etiket = onceSupheli() ? (t.puansiz ? `🤔 ${t.ad}` : `🔎 Kanıt ${kanitNo}: ${t.ad}`) : `${d.i + 1}. ${t.ad}`;
+        g = ilerleme() + baslik(etiket, t.nasil);
         if (t.tip === 'secim') {
           g += `<p class="soru">${t.soru}</p>` + izgara(t.secenekler.length,
             t.secenekler.map(s => `<button class="sec ${d.sonuc[t.id] === s ? 'secili' : ''}" data-sec="${kac(s)}">${kac(s)}</button>`).join(''));
@@ -1179,6 +1188,26 @@ function Tablet(root) {
         }
         g += `<div class="alt-sira"><button class="ikincil" data-e="geri">← Geri</button>
           ${t.tip !== 'secim' ? `<button class="buyuk" data-e="ileri" ${ileriHazir(t) ? '' : 'disabled'}>Kaydet</button>` : ''}</div>`;
+        break;
+      }
+
+      case 'supheli': {
+        const adaylar = NUMUNELER.filter(n => n.birim === d.birim);
+        g = baslik('İlk şüphelin kim?', `Numuneyi kumdan çıkar ve iyice bak. Tanıdın mı? Şüphelini seç, sonra testlerle kanıtla. Şüphen doğru çıkarsa +${PUAN.tahmin} puan.`)
+          + izgara(adaylar.length, adaylar.map(n => `<button class="sec ${d.tahmin === n.id ? 'secili' : ''}" data-tahmin="${n.id}"><span class="em">${n.em}</span>${n.ad}</button>`).join(''))
+          + `<div class="alt-sira iki"><button class="ikincil" data-e="taniyamadim">Tanıyamadım, kanıtlara bakacağım</button>
+          <button class="buyuk" data-e="kanitBasla" ${d.tahmin ? '' : 'disabled'}>Kanıt toplamaya başla →</button></div>`;
+        break;
+      }
+
+      case 'hukum': {
+        const n = numune(d.bilgi.numuneId);
+        const [damga, metin] = !d.tahmin ? ['KANITLAR KONUŞTU', 'Testler numunenin kimliğini ortaya çıkardı.']
+          : d.tahmin === n.id ? ['ŞÜPHEN KANITLANDI', 'İlk bakışta tanıdın, testlerle de kanıtladın. İşte gerçek dedektif!']
+          : ['SÜRPRİZ!', `Şüphelin ${kac(numune(d.tahmin).ad)} idi ama kanıtlar başka birini gösteriyor.`];
+        g = `<div class="orta final hukum"><span class="damga">${damga}</span><div class="em">${n.em}</div>
+          <h2>${kac(n.ad)}</h2><p>${metin}</p></div>
+          <div class="alt-sira"><button class="buyuk" data-e="dosyaAc">Vaka dosyasını aç →</button></div>`;
         break;
       }
 
@@ -1311,7 +1340,7 @@ function Tablet(root) {
   function ileri() {
     d.sonucTaslak = undefined;
     if (d.i < testler().length - 1) { d.i++; ciz(); return; }
-    if (tahminVar()) git('tahmin'); else analiz();
+    if (tahminVar() && !onceSupheli()) git('tahmin'); else analiz();
   }
 
   function analiz() {
@@ -1321,7 +1350,7 @@ function Tablet(root) {
       if (bulunan.length !== 1) { d.bilgi = bulunan.length ? 'cok' : 'yok'; git('tekrar'); return; }
       const n = bulunan[0];
       const kalemler = [['Vaka çözüldü', PUAN.vaka]];
-      if (tahminVar() && d.tahmin === n.id) kalemler.push(['Doğru tahmin', PUAN.tahmin]);
+      if (tahminVar() && d.tahmin === n.id) kalemler.push([onceSupheli() ? 'Keskin göz: ilk şüphen doğru' : 'Doğru tahmin', PUAN.tahmin]);
       const etkin = id => testler().some(t => t.id === id);
       if (etkin('su') && d.sonuc.batarTahmin && d.sonuc.su && (d.sonuc.batarTahmin === 'Batar') === (d.sonuc.su === 'Battı')) kalemler.push(['Batar mı tahmini', PUAN.batar]);
       if (d.birim === 'deniz' && d.sonuc.tuzTahmin === TUZ_KATEGORI(d.sonuc.tuzluluk)) kalemler.push(['Tuzluluk tahmini', PUAN.tuzTahmin]);
@@ -1329,7 +1358,8 @@ function Tablet(root) {
       const { komiserOldu } = Depo.vakaKaydet({ ad: d.ad, birim: d.birim, numuneId: n.id, puan });
       d.bilgi = { numuneId: n.id, kalemler, komiserOldu };
       d.filmBitti = false;
-      git('dosya');
+      if (onceSupheli()) { git('hukum'); Ses.konus(kok.querySelector('.hukum p').textContent); zamanla(() => { if (d.adim === 'hukum') git('dosya'); }, 6000); }
+      else git('dosya');
     }, 1800);
   }
 
@@ -1350,7 +1380,10 @@ function Tablet(root) {
       else if (e === 'iptal' || e === 'bitir') { yeniVaka(); ciz(); }
       else if (e === 'zar') { d.ad = rastgeleAd(); ciz(); }
       else if (e === 'adTamam') adTamam();
-      else if (e === 'testBasla') { zamanTemizle(); d.i = 0; git('test'); }
+      else if (e === 'testBasla') { zamanTemizle(); d.i = 0; git(ilkAdim()); }
+      else if (e === 'kanitBasla') { d.i = 0; git('test'); }
+      else if (e === 'taniyamadim') { d.tahmin = null; d.i = 0; git('test'); }
+      else if (e === 'dosyaAc') { zamanTemizle(); Ses.sus(); git('dosya'); }
       else if (e === 'geri') geri();
       else if (e === 'ileri') {
         const t = testler()[d.i];
@@ -1402,7 +1435,8 @@ function Tablet(root) {
     kok.querySelectorAll('[data-tahmin]').forEach(b => b.onclick = () => {
       d.tahmin = b.dataset.tahmin;
       kok.querySelectorAll('[data-tahmin]').forEach(x => x.classList.toggle('secili', x === b));
-      kok.querySelector('[data-e="analiz"]').disabled = false;
+      const dugme = kok.querySelector('[data-e="analiz"], [data-e="kanitBasla"]');
+      if (dugme) dugme.disabled = false;
     });
 
     kok.querySelectorAll('[data-soru]').forEach(b => b.onclick = () => {
@@ -1412,7 +1446,7 @@ function Tablet(root) {
       Ses.konus(q.c, q.ses);
     });
 
-    if (d.adim === 'hikaye') zamanla(() => { if (d.adim === 'hikaye') { d.i = 0; git('test'); } }, AYARLAR.hikayeSn * 1000);
+    if (d.adim === 'hikaye') zamanla(() => { if (d.adim === 'hikaye') { d.i = 0; git(ilkAdim()); } }, AYARLAR.hikayeSn * 1000);
 
     // Görevli menüsü: üst şeride 2 sn basılı tut
     const uzun = kok.querySelector('[data-uzun]');
@@ -1443,6 +1477,7 @@ function Tablet(root) {
     if (d.adim === 'ad') { d.birim = null; return git('birim'); }
     if (d.adim === 'tahmin') { d.i = testler().length - 1; return git('test'); }
     if (d.i > 0) { d.i--; return ciz(); }
+    if (d.adim === 'test' && onceSupheli()) return git('supheli');
     git('ad');
   }
 
