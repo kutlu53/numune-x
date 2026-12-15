@@ -7,7 +7,7 @@ Tek bir Android tablette çalışan, internetsiz de açılan web uygulaması (PW
 2. **Birim seçimi:** Ziyaretçi karttaki simgeye dokunur (⛏️ Yer Altı · 🌱 Toprak · 🌊 Deniz)
 3. **Dedektif adı:** Takma ad yazılır ya da 🎲 "Bana ad ver" düğmesine basılır. Daha önce gelmiş biri aynı adı yazınca rütbesi ve kalan birimleri görünür
 4. **Hikâye:** 10 saniye ekranda kalır, geçilebilir
-5. **Testler:** Yer Altı (mermer, bor, lületaşı, pomza, kromit): renk/görünüş, ağırlık, yüzey, batar mı tahmini, su (toz numunede öbür testler, tırnakla çizilen taşta su testi atlanır; kısa modda ağırlık atlanır) · Toprak: mikroskop, koku, dokunma · Deniz (Karadeniz, Marmara, Ege, Akdeniz): tuzluluk tahmini, ölçüm
+5. **Testler:** Yer Altı (mermer, bor, lületaşı, pomza, kromit): renk/görünüş, ağırlık, yüzey, batar mı tahmini, su (toz numunede öbür testler, hafif ve düzgün taşta (lületaşı) su testi atlanır; kısa modda batar tahmini atlanır) · Toprak: mikroskop, koku, dokunma · Deniz (Karadeniz, Marmara, Ege, Akdeniz): tuzluluk tahmini, ölçüm
 6. **Vaka filmi:** Numune bulununca seslendirmeli, animasyonlu bir anlatım oynar (tanışma, Türkiye haritası, dünyadaki yeri, hamdan ürüne, ihracat, hayatımızda). Ardından sorgu odası açılır. Film verisi `film.js` içindeki `FILM_VERI`'dedir.
 7. **Tahmin:** Yer Altı ve Toprak'ta testlerden sonra yapılır, doğrusu +50 puan. Yer Altı'nda "batar mı" tahmini doğruysa +20. Deniz'de tuzluluk tahmini ölçümden önce yapılır, doğrusu +30 puan
 7. **Analiz:** Kimlik tespit edilir ya da "Gözlemi tekrarla" ekranı açılır
