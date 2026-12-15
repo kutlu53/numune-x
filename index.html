@@ -317,15 +317,16 @@ const TESTLER = {
       nasil: 'Ölçmeden önce bir tahmin yap.',
       soru: 'Sence bu su ne kadar tuzlu?',
       secenekler: ['Az tuzlu', 'Orta', 'Tuzlu', 'Çok tuzlu'] },
-    { id: 'tuzluluk', ad: 'Tuzluluk', tip: 'sayi', birim: '‰', min: 0, max: 60,
-      nasil: 'Pipetle prizmaya 2–3 damla koy, kapağı kapat. Işığa tut, okülerden bak. Mavi ile beyazın ayrıldığı çizginin ‰ değerini oku.',
+    { id: 'tuzluluk', ad: 'Tuzluluk', tip: 'sayi', birim: 'skaladaki sayı', min: 0, max: 10,
+      nasil: 'Pipetle prizmaya 2–3 damla koy, kapağı kapat. Işığa tut, okülerden bak. Mavi ile beyazın ayrıldığı çizgi hangi sayıda? Örneğin 4,5.',
       soru: 'Okuduğun değer' },
   ],
 };
 
-// Tuz tahmini kategorileri (‰). Aralıklar alttan dahil, üstten hariç: 20 → Marmara
-// Aralıklar: Karadeniz <20, Marmara 20–30, Ege 30–37, Akdeniz 37 ve üstü. Ege suyu ölçülünce gerekirse güncellenir.
-const TUZ_KATEGORI = v => v < 20 ? 'Az tuzlu' : v < 30 ? 'Orta' : v < 37 ? 'Tuzlu' : 'Çok tuzlu';
+// Tuz tahmini kategorileri: sergideki refraktometrenin skalasındaki sayı (‰ değil).
+// 15 Aralık ölçümü: Karadeniz 1,5 · Ege 4,5 (gerçek sular). Hedef: Marmara 3,0 · Akdeniz 5,8.
+// Aralıklar alttan dahil, üstten hariç: Karadeniz <2,2 · Marmara 2,2–3,8 · Ege 3,8–5,2 · Akdeniz 5,2 ve üstü.
+const TUZ_KATEGORI = v => v < 2.2 ? 'Az tuzlu' : v < 3.8 ? 'Orta' : v < 5.2 ? 'Tuzlu' : 'Çok tuzlu';
 
 /* Her numunenin dosyası:
    kartlar  → vaka dosyasındaki dört kart (memleket, dunya, hamdan, hayat)
@@ -490,7 +491,7 @@ const NUMUNELER = [
 
   /* ---------- DENİZ ---------- */
   { id: 'karadeniz', birim: 'deniz', ad: 'Karadeniz', em: '🌊', bilimsel: 'Az tuzlu deniz',
-    beklenen: { tuzluluk: { min: 10, max: 20 } },
+    beklenen: { tuzluluk: { min: 0.5, max: 2.2 } },
     kartlar: {
       memleket: 'Zonguldak Filyos açıklarındaki Sakarya Gaz Sahası. Gaz 170 km\'lik boru hattıyla karaya geliyor.',
       dunya: '2020\'de keşfedildi. Toplam rezerv 785 milyar m³. Günde 9,5 milyon m³ gazla yaklaşık 4 milyon evin ihtiyacı karşılanıyor.',
@@ -503,7 +504,7 @@ const NUMUNELER = [
       { t: 'ilginc', s: 'Gazı kim buldu?', c: 'Türkiye\'nin kendi sondaj gemisi Fatih, 2020\'de Tuna-1 kuyusunda buldu.' },
     ] },
   { id: 'marmara', birim: 'deniz', ad: 'Marmara', em: '⚓', bilimsel: 'İki tabakalı iç deniz',
-    beklenen: { tuzluluk: { min: 20, max: 30 } },
+    beklenen: { tuzluluk: { min: 2.2, max: 3.8 } },
     kartlar: {
       memleket: 'İstanbul Tuzla tersaneleri.',
       dunya: 'Türkiye 2025\'te mega yat siparişlerinde İtalya\'nın ardından dünyada 2. sıraya yükseldi.',
@@ -516,7 +517,7 @@ const NUMUNELER = [
       { t: 'ilginc', s: 'Oruç Reis seni de inceledi mi?', c: 'Evet! Oruç Reis benim tabanımı da karış karış inceledi.' },
     ] },
   { id: 'ege', birim: 'deniz', ad: 'Ege', em: '💨', bilimsel: 'Tuzlu deniz',
-    beklenen: { tuzluluk: { min: 30, max: 37 } },
+    beklenen: { tuzluluk: { min: 3.8, max: 5.2 } },
     kartlar: {
       memleket: 'İzmir ve Ege kıyıları. Türkiye\'de en çok rüzgâr santrali kurulu şehir İzmir.',
       dunya: 'Türkiye\'nin rüzgâr kurulu gücü 2026\'da 16,2 gigavata ulaştı. 2026\'nın ilk yarısında elektriğimizin %13,5\'i rüzgârdan geldi.',
@@ -529,7 +530,7 @@ const NUMUNELER = [
       { t: 'ilginc', s: 'Tamamen yerli rüzgâr türbini var mı?', c: 'ASELSAN ve EÜAŞ\'ın yüzde 80 yerli türbinleri İzmir Alaçatı\'daki santrale kuruldu. Kanadından jeneratörüne çoğu parçası Türkiye\'de yapıldı.' },
     ] },
   { id: 'akdeniz', birim: 'deniz', ad: 'Akdeniz', em: '🐟', bilimsel: 'Çok tuzlu deniz',
-    beklenen: { tuzluluk: { min: 37, max: 45 } },
+    beklenen: { tuzluluk: { min: 5.2, max: 8 } },
     kartlar: {
       memleket: 'Ege ve Akdeniz kıyılarındaki balık çiftlikleri.',
       dunya: 'Türkiye levrek ve çipura üretiminde dünya birincisi. 2025\'te su ürünleri ihracatı yaklaşık 2,3 milyar dolara ulaştı.',
@@ -1332,7 +1333,7 @@ function Tablet(root) {
   function degerYaz(t) {
     const v = d.sonuc[t.id];
     if (v === undefined || v === null) return '—';
-    if (t.tip === 'sayi') return '‰' + sayiYaz(v, 1);
+    if (t.tip === 'sayi') return sayiYaz(v, 1);
     return kac(v);
   }
 
@@ -1427,7 +1428,7 @@ function Tablet(root) {
         const v = sayiOku(sayi.value);
         kok.querySelector('[data-e="ileri"]').disabled = !ileriHazir(t);
         kok.querySelector('[data-uyari]').textContent =
-          v !== null && v < 5 ? 'Bu değer saf suya çok yakın. Prizmayı kuruladın mı? Yeniden ölçmek isteyebilirsin.' :
+          v !== null && v < 0.5 ? 'Bu değer saf suya çok yakın. Prizmayı kuruladın mı? Yeniden ölçmek isteyebilirsin.' :
           v !== null && (v < t.min || v > t.max) ? `Değer ${t.min} ile ${t.max} arasında olmalı.` : '';
       };
     }
