@@ -277,7 +277,7 @@ const BIRIMLER = {
   toprak:  { ad: 'Toprak',   ikon: '🌱', renk: 'var(--toprak)',  kisa: 'Tarım ve doğal lifler',
     hikaye: 'Gizemli bir numune laboratuvara ulaştı ama onu görmene izin yok! Mikroskop, koku ve dokunma ipuçlarıyla ne olduğunu çöz.' },
   deniz:   { ad: 'Deniz',    ikon: '🌊', renk: 'var(--deniz)',   kisa: 'Mavi Vatan suları',
-    hikaye: 'Bir şişe deniz suyu bulundu, üzerinde yalnızca bir harf var. Tuzluluğunu ölç ve suyun hangi denizden geldiğini bul.' },
+    hikaye: 'Bir şişe deniz suyu bulundu, üzerinde yalnızca bir numara var. Tuzluluğunu ölç ve suyun hangi denizden geldiğini bul.' },
 };
 
 const TESTLER = {
@@ -340,12 +340,13 @@ const TUZ_KATEGORI = v => v < 2.2 ? 'Az tuzlu' : v < 3.8 ? 'Orta' : v < 5.2 ? 'T
    sorular  → sorgu odası; t: 'bilim' (testle bağlantılı), 'yerli' (yerli üretim), 'ilginc' (biliyor muydun?)
    Rakamların kaynakları rehberdeki "Ürün dosyaları" bölümünde. Rakamlar yıla göre değişir;
    sergiden önce öğrenciler kaynağı açıp kontrol etmeli. */
-/* Vaka numaraları: tablet ziyaretçiye yalnız numarayı (Deniz'de şişe harfini) gösterir;
+/* Vaka numaraları: tablet ziyaretçiye yalnız numarayı (Deniz'de şişe numarasını) gösterir;
    görevli bu tabloya bakıp numuneyi hazırlar. Görevli yönergelerinde de aynı tablo var. */
 const VAKA_NO = {
   pomza: '1', mermer: '2', kromit: '3', bor: '4', luletasi: '5',
   cay: '6', findik: '7', gul: '8', pamuk: '9', incir: '10',
-  ege: 'A', karadeniz: 'B', akdeniz: 'C', marmara: 'D',
+  // Deniz şişeleri: sergideki şişelerin üstündeki numaralar (16 Aralık)
+  marmara: '1', akdeniz: '2', ege: '3', karadeniz: '4',
 };
 
 const NUMUNELER = [
