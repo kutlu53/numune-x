@@ -1,6 +1,6 @@
 // Numune X — çevrimdışı çalışma
 // Uygulamayı güncelleyince SURUM değerini değiştir; tabletler bir sonraki açılışta yeni sürümü alır.
-const SURUM = 'numunex-v15';
+const SURUM = 'numunex-v16';
 const DOSYALAR = [
   './',
   './index.html',

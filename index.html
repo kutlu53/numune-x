@@ -169,6 +169,10 @@
   .gorevli { position: absolute; inset: 0; background: rgba(5,10,12,.92); display: flex; align-items: center; justify-content: center; z-index: 10; }
   .gorevli .kart { width: min(24em, 92%); display: grid; gap: .6em; }
   .gorevli .kart h3 { margin: 0 0 .2em; }
+  .uyari-kutu .kart { text-align: center; font-size: 1.25em; }
+  .uyari-kutu .kart .em { font-size: 3em; line-height: 1; }
+  .uyari-kutu .kart p { margin: 0 0 .4em; color: var(--soluk); }
+  .uyari-kutu [data-kalan] { color: var(--vurgu); font-variant-numeric: tabular-nums; }
 
   /* ---------- Vaka filmi ---------- */
   .film-kap { flex: 1; min-height: 0; display: flex; }
@@ -247,7 +251,9 @@
 const AYARLAR = {
   sergiAdi: 'Numune X',
   altBaslik: 'Yerli Malı Dedektifleri',
-  testBeklemeSn: 180,     // Testler sırasında bu kadar saniye dokunulmazsa bekleme ekranına döner
+  baslamadanBeklemeSn: 120, // Laboratuvar ve ad ekranında bu kadar saniye dokunulmazsa bekleme ekranına döner
+  testBeklemeSn: 600,     // Vaka sürerken bu kadar saniye dokunulmazsa "Hâlâ burada mısın?" diye sorar
+  uyariSn: 30,            // Soruya dokunulmazsa bu kadar saniye sonra vaka kapanır
   sonucBeklemeSn: 90,     // Dosya ve puan ekranında bu kadar saniye sonra döner
   hikayeSn: 15,
 };
@@ -1508,15 +1514,35 @@ function Tablet(root) {
     });
   }
 
-  // Boşta kalınca bekleme ekranına dön
-  const dokun = () => { bosZaman = Date.now(); };
+  // Boşta kalınca bekleme ekranına dön.
+  // Vaka sürerken ziyaretçi masada numuneyle uğraşıyor olabilir: önce "Hâlâ burada mısın?" diye sorulur.
+  let uyariEl = null;
+  const uyariKapat = () => { if (uyariEl) uyariEl.remove(); uyariEl = null; };
+  const dokun = () => { if (!uyariEl) bosZaman = Date.now(); };
   kok.addEventListener('pointerdown', dokun);
   kok.addEventListener('input', dokun);
+  const kapat = () => { uyariKapat(); yeniVaka(); ciz(); };
   setInterval(() => {
-    if (['bekleme', 'analiz', 'final'].includes(d.adim)) return;
-    const sinir = ['dosya', 'puan'].includes(d.adim) ? AYARLAR.sonucBeklemeSn : AYARLAR.testBeklemeSn;
-    if (Date.now() - bosZaman > sinir * 1000) { yeniVaka(); ciz(); }
-  }, 5000);
+    if (uyariEl && !uyariEl.isConnected) uyariEl = null;
+    if (['bekleme', 'analiz', 'final'].includes(d.adim)) { uyariKapat(); return; }
+    const gecen = (Date.now() - bosZaman) / 1000;
+    if (['dosya', 'puan'].includes(d.adim)) { if (gecen > AYARLAR.sonucBeklemeSn) kapat(); return; }
+    if (['birim', 'ad'].includes(d.adim)) { if (gecen > AYARLAR.baslamadanBeklemeSn) kapat(); return; }
+    if (gecen <= AYARLAR.testBeklemeSn) { uyariKapat(); return; }
+    const kalan = Math.ceil(AYARLAR.testBeklemeSn + AYARLAR.uyariSn - gecen);
+    if (kalan <= 0) return kapat();
+    if (!uyariEl) {
+      const etiket = d.birim === 'deniz' ? 'Şişe' : 'Vaka';
+      uyariEl = document.createElement('div');
+      uyariEl.className = 'gorevli uyari-kutu';
+      uyariEl.innerHTML = `<div class="kart"><div class="em">⏳</div><h3>Hâlâ burada mısın, Dedektif?</h3>
+        <p>${d.vaka ? `${etiket} ${d.vaka.no} · ` : ''}Dokunmazsan vakan <b data-kalan></b> saniye sonra kapanacak.</p>
+        <button class="buyuk">Devam ediyorum</button></div>`;
+      uyariEl.onclick = () => { bosZaman = Date.now(); uyariKapat(); };
+      kok.appendChild(uyariEl);
+    }
+    uyariEl.querySelector('[data-kalan]').textContent = kalan;
+  }, 1000);
 
   ciz();
   return { durum: () => d };
