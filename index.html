@@ -235,6 +235,7 @@
     background: var(--panel); border: 3px solid var(--c); }
   .vaka-no span { font-size: .9em; color: var(--soluk); font-weight: 700; }
   .vaka-no b { font-size: 3.2em; line-height: 1.05; color: var(--c); font-variant-numeric: tabular-nums; }
+  @media (max-width: 480px) { .vaka-no b { font-size: 2.3em; white-space: nowrap; } }
   .vaka-no b.dur { animation: fpop .5s cubic-bezier(.2,1.5,.4,1); }
   .vaka-no small { font-size: .85em; color: var(--soluk); }
 </style>
@@ -344,10 +345,14 @@ const TUZ_KATEGORI = v => v < 2.2 ? 'Az tuzlu' : v < 3.8 ? 'Orta' : v < 5.2 ? 'T
    görevli bu tabloya bakıp numuneyi hazırlar. Görevli yönergelerinde de aynı tablo var. */
 const VAKA_NO = {
   pomza: '1', mermer: '2', kromit: '3', bor: '4', luletasi: '5',
-  cay: '6', findik: '7', gul: '8', pamuk: '9', incir: '10',
+  // Toprak: sergideki lamel numaraları (fındık ve incirin ikişer lameli var)
+  pamuk: '1', findik: '2 ve 3', cay: '4', incir: '5 ve 6', gul: '7',
   // Deniz şişeleri: sergideki şişelerin üstündeki numaralar (16 Aralık)
   marmara: '1', akdeniz: '2', ege: '3', karadeniz: '4',
 };
+
+// Ekranda numaranın önüne yazılan kelime
+const VAKA_ETIKET = birim => birim === 'deniz' ? 'Şişe' : birim === 'toprak' ? 'Lamel' : 'Vaka';
 
 const NUMUNELER = [
   /* ---------- YER ALTI ---------- */
@@ -1172,7 +1177,7 @@ function Tablet(root) {
 
       case 'hikaye': {
         const B = BIRIMLER[d.birim];
-        const etiket = d.birim === 'deniz' ? 'Şişe' : 'Vaka';
+        const etiket = VAKA_ETIKET(d.birim);
         g = `<div class="orta hikaye"><div class="vaka-no" style="--c:${B.renk}"><span>🎲 Sana düşen</span><b data-zar>${etiket} ?</b>
             <small>Görevliye söyle; numuneni o hazırlasın.</small></div>
           <p>Dedektif <b>${kac(d.ad)}</b>, ${B.hikaye.charAt(0).toLocaleLowerCase('tr') + B.hikaye.slice(1)}</p>
@@ -1283,7 +1288,7 @@ function Tablet(root) {
     bagla();
     const zarEl = kok.querySelector('[data-zar]');
     if (zarEl && d.vaka) {
-      const etiket = d.birim === 'deniz' ? 'Şişe' : 'Vaka';
+      const etiket = VAKA_ETIKET(d.birim);
       const adaylar = NUMUNELER.filter(n => n.birim === d.birim).map(n => VAKA_NO[n.id]);
       let k = 0;
       const don = setInterval(() => { zarEl.textContent = `${etiket} ${adaylar[k++ % adaylar.length]}`; }, 90);
@@ -1533,7 +1538,7 @@ function Tablet(root) {
     const kalan = Math.ceil(AYARLAR.testBeklemeSn + AYARLAR.uyariSn - gecen);
     if (kalan <= 0) return kapat();
     if (!uyariEl) {
-      const etiket = d.birim === 'deniz' ? 'Şişe' : 'Vaka';
+      const etiket = VAKA_ETIKET(d.birim);
       uyariEl = document.createElement('div');
       uyariEl.className = 'gorevli uyari-kutu';
       uyariEl.innerHTML = `<div class="kart"><div class="em">⏳</div><h3>Hâlâ burada mısın, Dedektif?</h3>
