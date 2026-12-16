@@ -273,8 +273,8 @@ const AD_HAYVAN = ['Baykuş', 'Tilki', 'Kartal', 'Vaşak', 'Şahin', 'Yunus', 'K
    öğrenciler kontrol edip kendi cümleleriyle yeniden yazabilir.
    ===================================================================== */
 const BIRIMLER = {
-  yeralti: { ad: 'Yer Altı', ikon: '⛏️', renk: 'var(--yeralti)', kisa: 'Taşlar ve madenler', onceSupheli: true,
-    hikaye: 'Kazı alanından etiketi kaybolmuş bir numune geldi. Belki onu görür görmez tanırsın. Ama dedektif tahminle değil kanıtla konuşur: önce şüphelini söyle, sonra testlerle kanıtla.' },
+  yeralti: { ad: 'Yer Altı', ikon: '⛏️', renk: 'var(--yeralti)', kisa: 'Taşlar ve madenler', onceSupheli: true, kumdan: true,
+    hikaye: 'Kazı alanındaki taşların etiketi kaybolmuş. Kumu kaz, eline gelen ilk taş senin vakan. Belki onu görür görmez tanırsın. Ama dedektif tahminle değil kanıtla konuşur: önce şüphelini söyle, sonra testlerle kanıtla.' },
   toprak:  { ad: 'Toprak',   ikon: '🌱', renk: 'var(--toprak)',  kisa: 'Tarım ve doğal lifler',
     hikaye: 'Gizemli bir numune laboratuvara ulaştı ama onu görmene izin yok! Mikroskop, koku ve dokunma ipuçlarıyla ne olduğunu çöz.' },
   deniz:   { ad: 'Deniz',    ikon: '🌊', renk: 'var(--deniz)',   kisa: 'Mavi Vatan suları',
@@ -1178,8 +1178,12 @@ function Tablet(root) {
       case 'hikaye': {
         const B = BIRIMLER[d.birim];
         const etiket = VAKA_ETIKET(d.birim);
-        g = `<div class="orta hikaye"><div class="vaka-no" style="--c:${B.renk}"><span>🎲 Sana düşen</span><b data-zar>${etiket} ?</b>
-            <small>Görevliye söyle; numuneni o hazırlasın.</small></div>
+        const kutu = B.kumdan
+          ? `<div class="vaka-no" style="--c:${B.renk}"><span>${B.ikon} Sıra sende</span><b>Kumu kaz!</b>
+            <small>Eline gelen ilk taş senin vakan.</small></div>`
+          : `<div class="vaka-no" style="--c:${B.renk}"><span>🎲 Sana düşen</span><b data-zar>${etiket} ?</b>
+            <small>Görevliye söyle; numuneni o hazırlasın.</small></div>`;
+        g = `<div class="orta hikaye">${kutu}
           <p>Dedektif <b>${kac(d.ad)}</b>, ${B.hikaye.charAt(0).toLocaleLowerCase('tr') + B.hikaye.slice(1)}</p>
           <div class="zaman-cubugu"><i style="animation-duration:${AYARLAR.hikayeSn}s"></i></div></div>
           <div class="alt-sira"><button class="buyuk" data-e="testBasla">Hadi başlayalım</button></div>`;
@@ -1481,7 +1485,8 @@ function Tablet(root) {
   function adTamam() {
     if (d.ad.trim().length < 2) return;
     d.ad = d.ad.trim();
-    d.vaka = vakaSec(d.birim);
+    // Yer Altı'nda vaka verilmez: ziyaretçi kumdan rastgele bir taş çıkarır, taşı testler bulur.
+    d.vaka = BIRIMLER[d.birim].kumdan ? null : vakaSec(d.birim);
     git('hikaye');
   }
 
